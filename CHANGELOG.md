@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.4.3](https://github.com/Panacota96/rv-imgauth/compare/v0.4.2...v0.4.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump serde_json to 1.0.157 for RUSTSEC-2026-0649/0650 (R-036) ([#38](https://github.com/Panacota96/rv-imgauth/issues/38)) ([adcbb81](https://github.com/Panacota96/rv-imgauth/commit/adcbb819be8ad5b25e942b7f3152f49a8a3e970d))
+* **deps:** bump yanked pin-project-lite 0.2.17 to 0.2.19 (R-034) ([#36](https://github.com/Panacota96/rv-imgauth/issues/36)) ([8252052](https://github.com/Panacota96/rv-imgauth/commit/8252052cd9fddd54d22308c7a2940745d03cb936))
+
 ## [0.4.2](https://github.com/Panacota96/rv-imgauth/compare/v0.4.1...v0.4.2) (2026-11-25)
 
 
