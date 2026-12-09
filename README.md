@@ -119,7 +119,7 @@ rv-imgauth analyze -i IMG_0042.jpg --reference ref\IMG_0040.jpg --reference ref\
 # Teach the tool a device from originals you made with it (local DB, nothing is sent anywhere)
 rv-imgauth fingerprints learn originals\*.jpg --label "Phone X camera" --category camera
 
-# Prove the log (and the review log) was not altered
+# Check whether the run log (and the review log) was changed after it was written
 rv-imgauth verify-log rakvor-out\logs\<RUN-ID>
 ```
 

@@ -121,7 +121,7 @@ rv-imgauth analyze -i IMG_0042.jpg --reference ref\IMG_0040.jpg --reference ref\
 # Enseñar a la herramienta un dispositivo a partir de originales que usted hizo con él (base local, no se envía nada)
 rv-imgauth fingerprints learn originals\*.jpg --label "Phone X camera" --category camera
 
-# Demostrar que el log (y el registro de revisión) no se alteró
+# Comprobar si el log de la ejecución (y el registro de revisión) se modificó después de escribirse
 rv-imgauth verify-log rakvor-out\logs\<RUN-ID>
 ```
 

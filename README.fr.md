@@ -121,7 +121,7 @@ rv-imgauth analyze -i IMG_0042.jpg --reference ref\IMG_0040.jpg --reference ref\
 # Apprendre un appareil à l'outil à partir d'originaux que vous avez faits avec lui (base locale, rien n'est envoyé)
 rv-imgauth fingerprints learn originals\*.jpg --label "Phone X camera" --category camera
 
-# Prouver que le journal (et le journal de revue) n'a pas été modifié
+# Vérifier si le journal d'exécution (et le journal de revue) a été modifié après son écriture
 rv-imgauth verify-log rakvor-out\logs\<RUN-ID>
 ```
 
