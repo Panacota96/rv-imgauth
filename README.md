@@ -60,7 +60,7 @@ Error rates of the analyses have **not yet been measured** on a validation corpu
 | **Two ways to use it** | `rv-imgauth` (command line) and `rv-imgauth-gui` (Windows 10/11 desktop app with an image viewer). Same engine, same results. |
 | **Single or bulk** | One file, many files, whole folders (`--recursive`) or a list file (`--input-list`). |
 | **Hashing** | 1 or 2 of md5, sha1, sha256, sha512, sha3-256, blake3, in one read; the worker re-hashes the bytes it analyses. |
-| **Auditable** | `logs/<RUN-ID>/audit.jsonl` (each entry carries the hash of the previous one), RFC 3161 timestamp, `review.jsonl` for later viewing; `verify-log` detects any edit. |
+| **Auditable** | `logs/<RUN-ID>/audit.jsonl` (each entry carries the hash of the previous one), RFC 3161 timestamp, `review.jsonl` for later viewing; `verify-log` detects an edited, deleted or reordered entry (truncation or a full rewrite only with the case log or a timestamp). |
 | **Reports** | Statistics per run; per image a technical review, a customer summary and a custody form (Colombia or France) — HTML, PDF (optionally signed) and JSON, in English, Spanish or French. |
 
 ## Analyses

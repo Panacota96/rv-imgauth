@@ -108,7 +108,8 @@ one recorded at intake, the photo is the same, bit for bit. RV ImgAuth computes 
 file it reads, reads each image a second time to check that it did not change in between, and fingerprints every
 file it writes (maps, reports).
 
-**A hash proves integrity, not authenticity**: it says the file did not change *since intake*. Whether the picture
+**A matching hash shows integrity, not authenticity**: the file is bit-identical to the copy hashed at intake (as
+the registry records it); it says nothing about whether the picture is genuine. Whether the picture
 was edited *before* intake is the question the rest of the tool helps an examiner with.
 
 ## A3 How the file is built (structure)
