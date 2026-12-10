@@ -2,7 +2,7 @@
 
 Everything RV ImgAuth does is written to `<OUT>/logs/<RUN-ID>/`. The folder is designed so that a second
 examiner, months later, can check **what was done, to which files, by whom, with which tool version**, and
-that the record was not altered.
+whether the record was changed in a way its chain and anchors detect.
 
 | File | Content |
 | --- | --- |
@@ -46,7 +46,7 @@ python tests/verify_chain.py rakvor-out/logs/<RUN-ID>   # independent re-impleme
 
 ### Recorded outputs: the files the log vouches for
 
-The chain proves that the *digests* recorded in the log are unchanged, not that the files they describe still
+The chain detects an edited, deleted or reordered *digest* entry in the log; it does not show that the files the digests describe still
 have them. `verify-log` (and `verify-case`, for every run) therefore re-hashes every output file the log records
 and compares it with every digest recorded for it ([src/core/src/outputs.rs](../src/core/src/outputs.rs), shared
 byte-identical by every Rakvor tool):
