@@ -1101,7 +1101,7 @@ impl HashInvApp {
                 if let Some(t) = map_tex {
                     let mp = frame_to_map(f, t.size, p);
                     s.push_str(&format!(
-                        "  \u{2192}  {} {}, {}",
+                        "  ->  {} {}, {}",
                         tr("overlay"),
                         mp[0],
                         mp[1]
