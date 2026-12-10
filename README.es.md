@@ -62,7 +62,7 @@ Las tasas de error de los análisis **todavía no se han medido** en un corpus d
 | **Dos formas de usarlo** | `rv-imgauth` (línea de comandos) y `rv-imgauth-gui` (aplicación de escritorio de Windows 10/11 con un visor de imágenes). Mismo motor, mismos resultados. |
 | **Individual o masivo** | Un archivo, muchos archivos, carpetas completas (`--recursive`) o un archivo de lista (`--input-list`). |
 | **Hash** | 1 o 2 de md5, sha1, sha256, sha512, sha3-256, blake3, en una lectura; el proceso de análisis vuelve a calcular el hash de los bytes que analiza. |
-| **Auditable** | `logs/<RUN-ID>/audit.jsonl` (cada entrada lleva el hash de la anterior), sello de tiempo RFC 3161, `review.jsonl` para la visualización posterior; `verify-log` detecta cualquier edición. |
+| **Auditable** | `logs/<RUN-ID>/audit.jsonl` (cada entrada lleva el hash de la anterior), sello de tiempo RFC 3161, `review.jsonl` para la visualización posterior; `verify-log` detecta una entrada editada, borrada o reordenada (el truncado o una reescritura completa, solo con el registro del caso o un sello de tiempo). |
 | **Informes** | Estadísticas por ejecución; por imagen una revisión técnica, un resumen para el cliente y un formato de custodia (Colombia o Francia), en HTML, PDF (opcionalmente firmado) y JSON, en inglés, español o francés. |
 
 ## Análisis
@@ -121,7 +121,7 @@ rv-imgauth analyze -i IMG_0042.jpg --reference ref\IMG_0040.jpg --reference ref\
 # Enseñar a la herramienta un dispositivo a partir de originales que usted hizo con él (base local, no se envía nada)
 rv-imgauth fingerprints learn originals\*.jpg --label "Phone X camera" --category camera
 
-# Demostrar que el log (y el registro de revisión) no se alteró
+# Comprobar si el log de la ejecución (y el registro de revisión) se modificó después de escribirse
 rv-imgauth verify-log rakvor-out\logs\<RUN-ID>
 ```
 

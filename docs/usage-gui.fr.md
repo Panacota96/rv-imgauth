@@ -33,7 +33,7 @@ flowchart TD
 | **2. Algorithmes d'empreinte** | Cochez-en un ou deux ; on ne peut pas décocher le dernier. |
 | **3. Options** | Analyses d'image, limites, références (tableau ci-dessous). |
 | **4. Rapports** | Langue des rapports (English, Español, Français ou les trois), dossier de sortie (verrouillé sur le dossier de l'affaire s'il y en a un), expert, référence du dossier. |
-| **5. Confiance** | *Fiche de possession* (Colombie / France), *Horodatage qualifié* (activé par défaut), certificat de signature et son mot de passe (en mémoire seulement, jamais journalisé). |
+| **5. Confiance** | *Fiche de possession* (Colombie / France), *Horodatage de confiance* (activé par défaut), certificat de signature et son mot de passe (en mémoire seulement, jamais journalisé). |
 | **Langue de l'interface** | Sélecteur en haut à droite ; indépendant de la langue des rapports. |
 | **Lancer l'analyse / Annuler** | Pendant une exécution, les réglages sont verrouillés et le bouton devient *Annuler*. |
 | **Progression** | Barre selon les octets, fichiers traités / total, temps écoulé et temps restant estimé ; le fichier en cours. Pendant une entrée : *Entrée (RV HashInv) : n/N fichiers*. |

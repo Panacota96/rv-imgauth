@@ -62,7 +62,7 @@ Les taux d'erreur des analyses n'ont **pas encore été mesurés** sur un corpus
 | **Deux façons de l'utiliser** | `rv-imgauth` (ligne de commande) et `rv-imgauth-gui` (application de bureau Windows 10/11 avec une visionneuse d'images). Même moteur, mêmes résultats. |
 | **Unitaire ou en masse** | Un fichier, plusieurs fichiers, des dossiers entiers (`--recursive`) ou un fichier de liste (`--input-list`). |
 | **Empreintes** | 1 ou 2 parmi md5, sha1, sha256, sha512, sha3-256, blake3, en une lecture ; le processus d'analyse recalcule l'empreinte des octets qu'il analyse. |
-| **Auditable** | `logs/<RUN-ID>/audit.jsonl` (chaque entrée porte l'empreinte de la précédente), horodatage RFC 3161, `review.jsonl` pour la consultation ultérieure ; `verify-log` détecte toute modification. |
+| **Auditable** | `logs/<RUN-ID>/audit.jsonl` (chaque entrée porte l'empreinte de la précédente), horodatage RFC 3161, `review.jsonl` pour la consultation ultérieure ; `verify-log` détecte une entrée modifiée, supprimée ou déplacée (la troncature ou une réécriture complète, seulement avec le journal de l'affaire ou un horodatage). |
 | **Rapports** | Statistiques par exécution ; par image un examen technique, une synthèse pour le client et une fiche de traçabilité (Colombie ou France), en HTML, PDF (signé en option) et JSON, en anglais, espagnol ou français. |
 
 ## Analyses
@@ -121,7 +121,7 @@ rv-imgauth analyze -i IMG_0042.jpg --reference ref\IMG_0040.jpg --reference ref\
 # Apprendre un appareil à l'outil à partir d'originaux que vous avez faits avec lui (base locale, rien n'est envoyé)
 rv-imgauth fingerprints learn originals\*.jpg --label "Phone X camera" --category camera
 
-# Prouver que le journal (et le journal de revue) n'a pas été modifié
+# Vérifier si le journal d'exécution (et le journal de revue) a été modifié après son écriture
 rv-imgauth verify-log rakvor-out\logs\<RUN-ID>
 ```
 
