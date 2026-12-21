@@ -88,7 +88,7 @@ the audit log (green: matches; red: changed after the run).
 
 ### Image review
 
-Inspect image structure, metadata and compression signals. Use the findings to guide further examination.
+Inspect image structure, metadata and compression signals. Use the findings to guide further examination. A map or finding does not establish manipulation, and a clean result does not establish authenticity.
 
 1. Add images or folders, or use registered case paths.
 2. Choose hashes, maps and limits. Add known references if available.
@@ -162,7 +162,7 @@ What it writes and shows:
 
 ### Image viewer
 
-Compare the saved preview with analysis maps without reopening the evidence.
+Compare the saved preview with analysis maps without reopening the evidence. Bright or uneven areas can come from the image content, compression or resizing, and do not by themselves show an edit.
 
 1. Select an item and an available map. Check digest indicators when recorded hashes are available.
 2. Choose a view. Zoom with the wheel and drag to pan. Maps scale to the preview.

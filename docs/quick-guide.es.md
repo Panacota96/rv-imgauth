@@ -93,7 +93,7 @@ imagen, el visor la compara con el hash del log de auditoría (verde: coincide; 
 
 ### Revisión de imágenes
 
-Examine la estructura, los metadatos y los indicios de compresión. Use los hallazgos para orientar el examen.
+Examine la estructura, los metadatos y los indicios de compresión. Use los hallazgos para orientar el examen. Un mapa o un hallazgo no establece una manipulación, y un resultado sin hallazgos no establece la autenticidad.
 
 1. Agregue imágenes o carpetas, o use rutas registradas en el caso.
 2. Elija huellas, mapas y límites. Agregue referencias conocidas si las tiene.
@@ -167,7 +167,7 @@ Qué escribe y muestra:
 
 ### Visor de imágenes
 
-Compare la vista previa guardada con los mapas sin volver a abrir la evidencia.
+Compare la vista previa guardada con los mapas sin volver a abrir la evidencia. Las zonas claras o irregulares pueden deberse al contenido de la imagen, la compresión o el cambio de tamaño, y no demuestran por sí solas una edición.
 
 1. Elija un elemento y un mapa disponible. Revise los indicadores si hay huellas registradas.
 2. Elija una vista. Use la rueda para ampliar y arrastre para desplazar. Los mapas se ajustan a la vista previa.

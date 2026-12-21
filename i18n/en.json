@@ -694,7 +694,7 @@
     },
     "main": {
       "title": "Image review",
-      "purpose": "Inspect image structure, metadata and compression signals. Use the findings to guide further examination.",
+      "purpose": "Inspect image structure, metadata and compression signals. Use the findings to guide further examination. A map or finding does not establish manipulation, and a clean result does not establish authenticity.",
       "steps": [
         "Add images or folders, or use registered case paths.",
         "Choose hashes, maps and limits. Add known references if available.",
@@ -1085,7 +1085,7 @@
     },
     "viewer": {
       "title": "Image viewer",
-      "purpose": "Compare the saved preview with analysis maps without reopening the evidence.",
+      "purpose": "Compare the saved preview with analysis maps without reopening the evidence. Bright or uneven areas can come from the image content, compression or resizing, and do not by themselves show an edit.",
       "steps": [
         "Select an item and an available map. Check digest indicators when recorded hashes are available.",
         "Choose a view. Zoom with the wheel and drag to pan. Maps scale to the preview.",

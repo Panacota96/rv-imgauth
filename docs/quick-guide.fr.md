@@ -95,7 +95,7 @@ l'exécution).
 
 ### Analyse des images
 
-Examinez la structure, les métadonnées et les indices de compression. Utilisez les constats pour orienter l'examen.
+Examinez la structure, les métadonnées et les indices de compression. Utilisez les constats pour orienter l'examen. Une carte ou un constat n'établit pas une manipulation, et un résultat sans constat n'établit pas l'authenticité.
 
 1. Ajoutez des images ou des dossiers, ou utilisez les chemins enregistrés dans l'affaire.
 2. Choisissez les empreintes, cartes et limites. Ajoutez des références connues si possible.
@@ -169,7 +169,7 @@ Ce qu'il écrit et affiche:
 
 ### Visionneuse d'images
 
-Comparez l'aperçu enregistré aux cartes sans rouvrir l'élément de preuve.
+Comparez l'aperçu enregistré aux cartes sans rouvrir l'élément de preuve. Les zones claires ou irrégulières peuvent venir du contenu de l'image, de la compression ou d'un redimensionnement, et ne démontrent pas à elles seules une retouche.
 
 1. Sélectionnez un élément et une carte disponible. Consultez les indicateurs si des empreintes sont enregistrées.
 2. Choisissez une vue. Zoomez avec la molette et faites glisser pour déplacer. Les cartes sont adaptées à l'aperçu.

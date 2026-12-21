@@ -694,7 +694,7 @@
     },
     "main": {
       "title": "Revisión de imágenes",
-      "purpose": "Examine la estructura, los metadatos y los indicios de compresión. Use los hallazgos para orientar el examen.",
+      "purpose": "Examine la estructura, los metadatos y los indicios de compresión. Use los hallazgos para orientar el examen. Un mapa o un hallazgo no establece una manipulación, y un resultado sin hallazgos no establece la autenticidad.",
       "steps": [
         "Agregue imágenes o carpetas, o use rutas registradas en el caso.",
         "Elija huellas, mapas y límites. Agregue referencias conocidas si las tiene.",
@@ -1085,7 +1085,7 @@
     },
     "viewer": {
       "title": "Visor de imágenes",
-      "purpose": "Compare la vista previa guardada con los mapas sin volver a abrir la evidencia.",
+      "purpose": "Compare la vista previa guardada con los mapas sin volver a abrir la evidencia. Las zonas claras o irregulares pueden deberse al contenido de la imagen, la compresión o el cambio de tamaño, y no demuestran por sí solas una edición.",
       "steps": [
         "Elija un elemento y un mapa disponible. Revise los indicadores si hay huellas registradas.",
         "Elija una vista. Use la rueda para ampliar y arrastre para desplazar. Los mapas se ajustan a la vista previa.",

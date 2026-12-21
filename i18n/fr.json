@@ -694,7 +694,7 @@
     },
     "main": {
       "title": "Analyse des images",
-      "purpose": "Examinez la structure, les métadonnées et les indices de compression. Utilisez les constats pour orienter l'examen.",
+      "purpose": "Examinez la structure, les métadonnées et les indices de compression. Utilisez les constats pour orienter l'examen. Une carte ou un constat n'établit pas une manipulation, et un résultat sans constat n'établit pas l'authenticité.",
       "steps": [
         "Ajoutez des images ou des dossiers, ou utilisez les chemins enregistrés dans l'affaire.",
         "Choisissez les empreintes, cartes et limites. Ajoutez des références connues si possible.",
@@ -1085,7 +1085,7 @@
     },
     "viewer": {
       "title": "Visionneuse d'images",
-      "purpose": "Comparez l'aperçu enregistré aux cartes sans rouvrir l'élément de preuve.",
+      "purpose": "Comparez l'aperçu enregistré aux cartes sans rouvrir l'élément de preuve. Les zones claires ou irrégulières peuvent venir du contenu de l'image, de la compression ou d'un redimensionnement, et ne démontrent pas à elles seules une retouche.",
       "steps": [
         "Sélectionnez un élément et une carte disponible. Consultez les indicateurs si des empreintes sont enregistrées.",
         "Choisissez une vue. Zoomez avec la molette et faites glisser pour déplacer. Les cartes sont adaptées à l'aperçu.",
