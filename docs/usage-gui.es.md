@@ -8,6 +8,20 @@ en máquinas virtuales sin controlador gráfico (renderizado por software).
 
 ![Visor de imágenes: original y superposición de copia-desplazamiento lado a lado, paneles de hallazgos, estructura y metadatos](img/viewer.png)
 
+## Cómo usar
+
+Abra la ayuda de la pantalla actual desde la barra superior. Cambie de pantalla en la ayuda sin modificar el formulario. Pase el cursor sobre un control para ver su significado. Un asterisco indica los campos obligatorios.
+
+La siguiente ejecución puede registrar estas acciones pendientes: `ui_help_opened`, `ui_help_screen_selected`, `ui_help_guide_opened`, `ui_help_closed`.
+
+```mermaid
+flowchart TD
+    A["Cómo usar"] --> B["Revisión de imágenes / Visor de imágenes"]
+    B --> C["Pasos / Campos y botones / Qué escribe y muestra"]
+    B --> D["Abrir la guía"]
+    B --> E["Cerrar / Escape"]
+```
+
 ## Flujo de trabajo
 
 ```mermaid

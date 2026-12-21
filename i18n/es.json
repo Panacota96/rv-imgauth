@@ -652,6 +652,548 @@
     "col_length": "Longitud",
     "pixel_at": "Píxel",
     "metadata_empty": "El archivo no contiene etiquetas de metadatos.",
-    "review_log_failed": "No se pudo escribir el registro de revisión de esta ejecución; la visualización se registrará en el registro de auditoría de la próxima ejecución:"
+    "review_log_failed": "No se pudo escribir el registro de revisión de esta ejecución; la visualización se registrará en el registro de auditoría de la próxima ejecución:",
+    "remove_mark": "x",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3",
+    "tsa_url": "Dirección de la TSA",
+    "zoom_out": " - ",
+    "zoom_in": " + "
+  },
+  "help": {
+    "panel": {
+      "open": "Cómo usar",
+      "open_tip": "Ayuda de esta pantalla: para qué sirve, los pasos, cada campo (obligatorio u opcional) y lo que escribe.",
+      "title": "Cómo usar",
+      "close": "Cerrar",
+      "screens": "Pantalla:",
+      "purpose": "Para qué sirve esta pantalla",
+      "steps": "Pasos",
+      "fields": "Campos y botones",
+      "required_note": "Los campos marcados con * son obligatorios. Pase el ratón sobre un campo de la ventana para ver qué significa.",
+      "col_field": "Campo (como se ve)",
+      "col_meaning": "Qué significa",
+      "col_required": "¿Obligatorio?",
+      "col_input": "Qué escribir",
+      "col_validation": "No es válido si",
+      "yes": "Obligatorio",
+      "no": "Opcional",
+      "button": "Botón",
+      "default": "por defecto: %{value}",
+      "outputs": "Qué escribe y muestra",
+      "read_only": "La evidencia nunca se modifica: las herramientas Rakvor solo la leen. Cada resultado es una señal, no un veredicto: dice lo que se observó, no lo que prueba.",
+      "guide": "Guía completa (español)",
+      "guide_file": "quick-guide.es.md",
+      "guide_open": "Abrir la guía",
+      "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
+      "escape": "La tecla Escape también cierra este panel."
+    },
+    "main": {
+      "title": "Revisión de imágenes",
+      "purpose": "Examine la estructura, los metadatos y los indicios de compresión. Use los hallazgos para orientar el examen.",
+      "steps": [
+        "Agregue imágenes o carpetas, o use rutas registradas en el caso.",
+        "Elija huellas, mapas y límites. Agregue referencias conocidas si las tiene.",
+        "Revise la salida y las opciones de confianza. Pulse Iniciar revisión.",
+        "Examine los resultados con Ver imagen."
+      ],
+      "outputs": [
+        "Sin un caso, <OUT>/logs/<RUN-ID>/ contiene audit.jsonl, audit.log, hashes.csv y environment.json. <OUT>/reports/<RUN-ID>/ contiene statistics.json y statistics.<LANG>.html y statistics.<LANG>.pdf. Cada elemento seleccionado para informes tiene una subcarpeta items/<INDEX>-<FILENAME>/ con technical.json, summary.json, custody.json y los archivos .<LANG>.html y .<LANG>.pdf correspondientes. Las estadísticas, las revisiones técnicas y los resúmenes usan los idiomas seleccionados para los informes. Los formularios de custodia usan los idiomas de la jurisdicción.",
+        "Para imágenes interpretadas, las carpetas individuales pueden contener structure.json, metadata.json y, con píxeles decodificados, maps/original.png y los mapas aplicables: ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl registra las huellas de environment.json, hashes.csv, los informes individuales y estadísticos generados y las salidas JSON y PNG de imagen cuya huella se pudo calcular. La copia legible audit.log no se verifica.",
+        "Con un caso, estos archivos se guardan en logs/ y reports/ dentro de <CASE>/runs/rv-imgauth/<RUN-ID>/. La ejecución añade run_started y run_finished a case-log.jsonl. Al crear un caso se escribe case.json. Solo RV HashInv escribe evidence/registry.json y evidence/registry.csv durante el registro.",
+        "Si el sellado de tiempo RFC 3161 se realiza correctamente, se escriben timestamp-<SEQ>.tsr y timestamp-<SEQ>.json en la carpeta de logs. El número de secuencia se rellena con ceros hasta tener al menos cinco dígitos. Si la solicitud falla, la aplicación registra el sello como pendiente y muestra una advertencia.",
+        "La ventana muestra el progreso, los tiempos, los recuentos de archivos y errores, los hallazgos por gravedad, los resultados por archivo, los ID de evidencia del caso cuando están disponibles y las advertencias. Las acciones de ayuda se guardan con las demás acciones de la interfaz en el preámbulo de auditoría de la siguiente ejecución.",
+        "Ejecute verify-log por separado. Una comprobación correcta no detectó entradas modificadas, eliminadas o reordenadas. Detectar un truncamiento o una reescritura completa requiere un anclaje externo."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Cambia el idioma de la ventana y de la ayuda, con independencia del idioma de los informes.",
+          "input": "Elija English, Español o Français.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "evidence": {
+          "meaning": "Archivos y carpetas que se van a analizar. Si usa una carpeta de caso y deja vacía la lista, se toman las rutas del registro.",
+          "input": "Agregue archivos o carpetas a la lista, o indique una carpeta de caso.",
+          "required": "yes",
+          "default": "",
+          "validation": "El registro con RV HashInv siempre requiere una lista explícita. Sin una carpeta del caso, una lista vacía desactiva Iniciar revisión. Si el registro del caso está vacío, agregue al menos una entrada. Una ruta inaccesible o no admitida provoca un error al recopilar las entradas."
+        },
+        "add_files": {
+          "meaning": "Agrega los archivos elegidos a la lista de evidencias.",
+          "input": "En Windows, elija uno o varios archivos en el selector.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "add_folder": {
+          "meaning": "Agrega la carpeta elegida a la lista de evidencias.",
+          "input": "En Windows, elija una carpeta en el selector.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "evidence_path": {
+          "meaning": "Permite escribir o pegar una ruta de archivo o carpeta.",
+          "input": "Introduzca una ruta y pulse Intro o haga clic en Agregar ruta.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": ""
+        },
+        "add_path": {
+          "meaning": "Incorpora a la lista de evidencias la ruta escrita.",
+          "input": "Haga clic después de introducir una ruta. Si el campo está vacío, el botón no tiene efecto.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "remove_input": {
+          "meaning": "Quita una entrada de la lista sin borrar el archivo ni la carpeta.",
+          "input": "Haga clic en la x junto a la entrada.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "subfolders": {
+          "meaning": "Incluye las carpetas internas al recopilar archivos de una carpeta de entrada.",
+          "input": "Marque la casilla para incluir subcarpetas. Desmárquela para incluir solo los archivos del primer nivel.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "case_dir": {
+          "meaning": "Fija la salida en el caso. RV Hub puede indicar la carpeta. Se cotejan los archivos con huellas calculadas si hay una entrada correspondiente en el registro.",
+          "input": "Escriba una ruta y salga del campo para aplicarla, o use Examinar en Windows. Para un caso nuevo indique también el ID del caso.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Un caso nuevo requiere un ID. Se rechaza un caso existente si su registro de auditoría o su registro de evidencias no son válidos, o si el ID indicado no coincide."
+        },
+        "browse_case": {
+          "meaning": "Abre el selector de carpeta del caso.",
+          "input": "En Windows, seleccione una carpeta.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "intake_hashinv": {
+          "meaning": "Ejecuta primero RV HashInv para registrar evidencias en el caso.",
+          "input": "Indique una carpeta de caso y agregue archivos o carpetas.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": "Requiere entradas explícitas y un rv-hashinv utilizable. Si falla el registro, se detiene el análisis."
+        },
+        "hashes": {
+          "meaning": "Define las huellas que se calculan para cada archivo. En un caso se puede agregar o sustituir un algoritmo para cotejar las huellas con el registro.",
+          "input": "Seleccione uno o dos. Al inicio está seleccionado sha256.",
+          "required": "yes",
+          "default": "",
+          "validation": "La última casilla marcada no se puede desmarcar. Si hay dos marcadas, las demás quedan desactivadas."
+        },
+        "md5": {
+          "meaning": "Calcula la huella md5 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "sha1": {
+          "meaning": "Calcula la huella sha1 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "sha256": {
+          "meaning": "Calcula la huella sha256 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "sha512": {
+          "meaning": "Calcula la huella sha512 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "sha3_256": {
+          "meaning": "Calcula la huella sha3-256 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "blake3": {
+          "meaning": "Calcula la huella blake3 de cada archivo.",
+          "input": "Marque o desmarque la casilla respetando el límite de uno o dos algoritmos.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "opt_map_ela": {
+          "meaning": "Muestra diferencias de recompresión en imágenes JPEG decodificadas.",
+          "input": "Marque para activar o desmarque para omitir.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "opt_map_noise": {
+          "meaning": "Muestra el ruido residual y los niveles de ruido de los píxeles decodificados.",
+          "input": "Marque para activar o desmarque para omitir.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "opt_map_ghosts": {
+          "meaning": "Compara recompresiones JPEG de calidad 50, 60, 70, 80 y 90 en JPEG decodificados de hasta 24 MP.",
+          "input": "Marque para activar o desmarque para omitir.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "opt_copy_move": {
+          "meaning": "Busca regiones similares en la imagen decodificada.",
+          "input": "Marque para activar o desmarque para omitir.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "opt_ela_quality": {
+          "meaning": "Fija la calidad de recompresión JPEG solo para ELA.",
+          "input": "75, 85, 90, 95, 100",
+          "required": "no",
+          "default": "95",
+          "validation": ""
+        },
+        "opt_max_pixels": {
+          "meaning": "Omite el análisis de píxeles por encima de este tamaño. Se pueden examinar la estructura y los metadatos.",
+          "input": "25, 50, 100, 120 Mpx",
+          "required": "no",
+          "default": "100 Mpx",
+          "validation": ""
+        },
+        "opt_timeout": {
+          "meaning": "Limita el tiempo del proceso por imagen. Si se agota, se genera PARSER_FAILED.",
+          "input": "60, 120, 300, 600, 1800 s",
+          "required": "no",
+          "default": "120 s",
+          "validation": ""
+        },
+        "opt_memory": {
+          "meaning": "Fija el límite de memoria del proceso de imagen.",
+          "input": "1024, 2048, 4096, 8192, 16384 MB",
+          "required": "no",
+          "default": "2048 MB",
+          "validation": ""
+        },
+        "opt_reports_all": {
+          "meaning": "Solicita informes para cada elemento procesado.",
+          "input": "Seleccione esta opción.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "opt_reports_flagged": {
+          "meaning": "Omite informes individuales con estado ok. Las estadísticas incluyen esos elementos.",
+          "input": "Seleccione esta opción.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "opt_references": {
+          "meaning": "Compara las imágenes interpretadas con las referencias interpretadas correctamente. La propiedad debe ser aplicable al elemento y coincidir en todas las referencias interpretadas.",
+          "input": "Separe las rutas con ; y pulse Intro. Use originales conocidos del mismo dispositivo.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Cada ruta agregada debe apuntar a un archivo."
+        },
+        "opt_references_add": {
+          "meaning": "Agrega las referencias escritas a la lista.",
+          "input": "Haga clic tras escribir las rutas.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "browse_reference": {
+          "meaning": "Selecciona imágenes de referencia en Windows.",
+          "input": "jpg, jpeg, png, webp, heic, heif",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "remove_reference": {
+          "meaning": "Quita una referencia solo de la lista.",
+          "input": "Pulse x junto a la referencia.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "opt_fp_db": {
+          "meaning": "Añade huellas a la base integrada para este análisis.",
+          "input": "Escriba una ruta de JSON de huellas y salga del campo.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": "Si falta el archivo se bloquea la ejecución."
+        },
+        "browse_fp": {
+          "meaning": "Selecciona la base de huellas adicional en Windows.",
+          "input": "Seleccione un archivo JSON.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "report_lang": {
+          "meaning": "Define los idiomas de las estadísticas, las revisiones técnicas y los resúmenes. El formulario de cadena de custodia sigue la jurisdicción.",
+          "input": "Elija English, Español, Français o Los tres (EN + ES + FR).",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "out_dir": {
+          "meaning": "Determina dónde se guardan los registros y los informes. La aplicación completa y bloquea este campo cuando se indica una carpeta de caso.",
+          "input": "Si trabaja sin un caso, escriba o elija una carpeta en la que pueda escribir. El valor inicial es rakvor-out.",
+          "required": "yes",
+          "default": "",
+          "validation": "Sin una carpeta del caso, una ruta vacía desactiva Iniciar revisión. La ejecución falla si no se puede escribir en esa carpeta."
+        },
+        "browse_out": {
+          "meaning": "Abre el selector de carpeta de salida para una ejecución independiente.",
+          "input": "En Windows, elija una carpeta. El botón se oculta cuando se indica una carpeta de caso.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "examiner": {
+          "meaning": "Identifica al perito en el registro de auditoría y en los informes.",
+          "input": "Escriba un nombre. Si deja el campo vacío, se usa el usuario del sistema operativo.",
+          "required": "no",
+          "default": "Usuario del sistema operativo",
+          "validation": ""
+        },
+        "case_id": {
+          "meaning": "Añade la referencia del caso a los informes. En un caso nuevo se guarda en case.json.",
+          "input": "Introduzca un ID al crear un caso. Un caso existente aporta su ID guardado y rechaza uno distinto.",
+          "required": "no",
+          "default": "Vacío (solo necesario para crear un caso)",
+          "validation": "Se rechaza un caso nuevo sin ID. Se rechaza un caso existente si el ID introducido difiere del guardado."
+        },
+        "jurisdiction": {
+          "meaning": "Selecciona el formulario de cadena de custodia. Colombia lo genera en español e inglés, y Francia en francés e inglés. En un caso existente se usa la jurisdicción guardada.",
+          "input": "Elija Colombia (Fiscalía) o Francia (scellé).",
+          "required": "no",
+          "default": "Colombia (Fiscalía)",
+          "validation": ""
+        },
+        "tsa": {
+          "meaning": "Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría después de los informes de cada elemento y antes del informe de estadísticas.",
+          "input": "Marque la casilla para solicitar el sello o desmárquela para omitir la solicitud. Desactivar solo evita solicitudes de sellado. Defina RV_NO_UPDATE_CHECK=1 antes de iniciar para evitar la consulta de actualizaciones.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "tsa_url": {
+          "meaning": "Indica a qué dirección se envía la solicitud de sellado. Si la solicitud falla, el sello queda pendiente y la ejecución puede continuar.",
+          "input": "Introduzca la dirección HTTP o HTTPS de una autoridad de sellado de tiempo. Una dirección vacía o un esquema no admitido deja el sello pendiente. El campo se puede editar cuando el sellado está activado.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com",
+          "validation": ""
+        },
+        "sign_cert": {
+          "meaning": "Indica qué archivo PKCS#12 se usa para firmar los PDF generados.",
+          "input": "Escriba la ruta al archivo o use Examinar en Windows. La aplicación rechaza una ruta que no apunta a un archivo.",
+          "required": "no",
+          "default": "Vacío (PDF sin firma)",
+          "validation": ""
+        },
+        "browse_cert": {
+          "meaning": "Abre el selector del archivo de firma PKCS#12.",
+          "input": "En Windows, seleccione un archivo .p12 o .pfx.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "sign_pass": {
+          "meaning": "Permite abrir el archivo PKCS#12. La contraseña se mantiene en memoria y nunca se registra.",
+          "input": "Introduzca la contraseña del archivo si tiene una. La ejecución falla si el archivo no se puede abrir.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": ""
+        },
+        "start": {
+          "meaning": "Inicia el análisis. Durante la ejecución se bloquean las entradas de evidencia y los ajustes de la ejecución.",
+          "input": "Haga clic cuando haya indicado una carpeta de caso o haya agregado al menos una entrada de evidencia y escrito una carpeta de salida. Al pulsar se hacen otras validaciones.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "cancel": {
+          "meaning": "Durante el registro solicita parar sin analizar. Después se comprueba entre archivos y bloques de cálculo de huellas. El análisis en curso termina primero. Los informes parciales dependen de que se complete la escritura.",
+          "input": "Haga clic durante la ejecución.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "evidence_ids": {
+          "meaning": "Muestra, para cada archivo vinculado al caso, su ID de evidencia y el resultado de la comparación con el registro: verificado, no coincide o no está en el registro del caso.",
+          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya resultados del caso.",
+          "required": "no",
+          "default": "Desplegada",
+          "validation": ""
+        },
+        "open_report": {
+          "meaning": "Abre el informe HTML de estadísticas en el idioma de informe seleccionado (inglés si se eligen los tres).",
+          "input": "Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "open_logs": {
+          "meaning": "Abre la carpeta de registros de la ejecución.",
+          "input": "Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "open_hash_report": {
+          "meaning": "Abre las estadísticas de registro o su carpeta si falta el HTML.",
+          "input": "Pulse cuando esté disponible la carpeta del informe de registro.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "review": {
+          "meaning": "Abre el visor de imágenes de esta fila.",
+          "input": "Pulse en una fila con un elemento disponible en el visor.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "warnings": {
+          "meaning": "Enumera las advertencias de la ejecución, incluida una solicitud de sello de tiempo fallida.",
+          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias.",
+          "required": "no",
+          "default": "Plegada",
+          "validation": ""
+        }
+      }
+    },
+    "viewer": {
+      "title": "Visor de imágenes",
+      "purpose": "Compare la vista previa guardada con los mapas sin volver a abrir la evidencia.",
+      "steps": [
+        "Elija un elemento y un mapa disponible. Revise los indicadores si hay huellas registradas.",
+        "Elija una vista. Use la rueda para ampliar y arrastre para desplazar. Los mapas se ajustan a la vista previa.",
+        "Lea los hallazgos junto con la estructura y los metadatos."
+      ],
+      "outputs": [
+        "Al cambiar de mapa, elemento o modo con un mapa seleccionado se registra ui_map_viewed en review.jsonl junto a audit.jsonl. Si falla la escritura, el evento queda pendiente para la siguiente ejecución."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Cambia el idioma de la ventana y de la ayuda, con independencia del idioma de los informes.",
+          "input": "Elija English, Español o Français.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "back": {
+          "meaning": "Vuelve a la tabla de resultados.",
+          "input": "Pulse para cerrar el visor.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "item": {
+          "meaning": "Cambia de imagen y restablece mapa, zoom, desplazamiento y filtro.",
+          "input": "Elija un nombre de archivo.",
+          "required": "no",
+          "default": "Fila seleccionada",
+          "validation": ""
+        },
+        "overlay": {
+          "meaning": "Cambia el mapa y conserva la región visible.",
+          "input": "Seleccione un mapa generado para este elemento.",
+          "required": "no",
+          "default": "Primer mapa disponible",
+          "validation": "Desactivado sin mapas."
+        },
+        "mode_side_by_side": {
+          "meaning": "Muestra vista previa y mapa en paneles contiguos.",
+          "input": "Seleccione esta opción.",
+          "required": "no",
+          "default": "Marcada",
+          "validation": ""
+        },
+        "mode_blend": {
+          "meaning": "Superpone el mapa a la vista previa.",
+          "input": "Seleccione esta opción.",
+          "required": "no",
+          "default": "Desmarcada",
+          "validation": ""
+        },
+        "opacity": {
+          "meaning": "Controla la visibilidad del mapa en modo combinado.",
+          "input": "Deslice de 0 a 1.",
+          "required": "no",
+          "default": "0.50",
+          "validation": ""
+        },
+        "zoom_out": {
+          "meaning": "Reduce el zoom hasta el 50%.",
+          "input": "Pulse una vez por paso.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "zoom_in": {
+          "meaning": "Aumenta el zoom hasta el 1600%.",
+          "input": "Pulse una vez por paso.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "fit": {
+          "meaning": "Restablece el zoom al 100% y centra la vista.",
+          "input": "Pulse tras ampliar o desplazar.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "item_findings": {
+          "meaning": "Muestra observaciones y sus límites.",
+          "input": "Pulse el título para expandir o contraer.",
+          "required": "no",
+          "default": "Expandido",
+          "validation": ""
+        },
+        "structure_tree": {
+          "meaning": "Muestra elementos, posiciones y longitudes disponibles.",
+          "input": "Pulse el título para expandir o contraer.",
+          "required": "no",
+          "default": "Contraído",
+          "validation": ""
+        },
+        "metadata_table": {
+          "meaning": "Muestra etiquetas disponibles y problemas de lectura.",
+          "input": "Pulse el título para expandir o contraer.",
+          "required": "no",
+          "default": "Expandido",
+          "validation": ""
+        },
+        "metadata_filter": {
+          "meaning": "Filtra filas de metadatos sin distinguir mayúsculas.",
+          "input": "Escriba parte del grupo, etiqueta o valor al cargar los metadatos.",
+          "required": "no",
+          "default": "Vacío",
+          "validation": ""
+        }
+      }
+    }
   }
 }

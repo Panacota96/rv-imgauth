@@ -82,6 +82,116 @@ In the image viewer, the **Item** and **Overlay** selectors, the **Side by side*
 **Overlay opacity** slider choose what is shown; before showing a picture, the viewer checks it against the digest in
 the audit log (green: matches; red: changed after the run).
 
+**How to use** opens the help. Select **Close** or press Escape to return to the form. Select **Open the guide** to open the installed quick guide.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### Image review
+
+Inspect image structure, metadata and compression signals. Use the findings to guide further examination.
+
+1. Add images or folders, or use registered case paths.
+2. Choose hashes, maps and limits. Add known references if available.
+3. Check output and trust settings. Select Start review.
+4. Inspect results with View image.
+
+| Field (as shown) | What it means | Required? | What to enter | Invalid when |
+| --- | --- | --- | --- | --- |
+| **Interface language** | Changes window labels and help independently of the report language. | Optional (default: English) | Choose English, Español or Français. | - |
+| **1. Evidence** | Files and folders to analyse. A case run with an empty list uses the paths already in the registry. | Required | Add files or folders to the list, or supply a case folder. | RV HashInv intake always requires an explicit list. Without a case folder, an empty list disables Start review. An empty case registry still needs at least one input. An inaccessible or unsupported path fails when the app collects the inputs. |
+| **Add files…** | Adds selected files to the evidence list. | Button | On Windows, choose one or more files in the picker. | - |
+| **Add folder…** | Adds a selected folder to the evidence list. | Button | On Windows, choose a folder in the picker. | - |
+| **…or type / paste a path and press Enter** | Takes a typed or pasted file or folder path. | Optional (default: Empty) | Enter one path, then press Enter or click Add path. | - |
+| **Add path** | Adds the path in the text box to the evidence list. | Button | Click after entering a path. Blank input has no effect. | - |
+| **x** | Removes one entry from the list without deleting the file or folder. | Button | Click x next to the entry. | - |
+| **Include subfolders** | Includes nested folders when collecting files from an input folder. | Optional (default: Ticked) | Tick to include subfolders. Clear to collect only files directly in the folder. | - |
+| **Case folder** | Locks output to the case. RV Hub can supply the folder. Successfully hashed files are checked against the registry when a matching entry is available. | Optional (default: Empty) | Type a folder path and leave the field to apply it, or use Browse on Windows. A new case also needs a Case ID. | A new case needs a Case ID. An existing case with an invalid log, registry, or conflicting Case ID is rejected. |
+| **Browse…** | Opens the picker for the case folder. | Button | On Windows, select a folder. | - |
+| **Register the evidence with RV HashInv first** | Runs RV HashInv first to register evidence in the case. | Optional (default: Unticked) | Set a case folder and add files or folders. | Requires explicit inputs and a usable rv-hashinv. Intake failure stops analysis. |
+| **2. Hash algorithms (choose 1 or 2)** | Sets the hashes to compute per file. A case run may add or substitute an algorithm to compare with registered hashes. | Required | Select one or two. sha256 is selected initially. | The last selected box cannot be cleared. With two selected, the other boxes are disabled. |
+| **md5** | Computes the md5 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha1** | Computes the sha1 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha256** | Computes the sha256 hash for each file. | Optional (default: Ticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha512** | Computes the sha512 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **sha3-256** | Computes the sha3-256 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **blake3** | Computes the blake3 hash for each file. | Optional (default: Unticked) | Tick or clear within the one- or two-algorithm limit. | - |
+| **Error level (ELA)** | Maps recompression differences for decoded JPEG images. | Optional (default: Ticked) | Tick to enable, clear to skip. | - |
+| **Noise** | Maps residual noise and noise levels from decoded pixels. | Optional (default: Ticked) | Tick to enable, clear to skip. | - |
+| **JPEG ghosts** | Compares JPEG recompressions at qualities 50, 60, 70, 80 and 90 for decoded JPEGs up to 24 MP. | Optional (default: Unticked) | Tick to enable, clear to skip. | - |
+| **Copy-move detection** | Looks for similar regions within the decoded image. | Optional (default: Ticked) | Tick to enable, clear to skip. | - |
+| **ELA JPEG quality** | Sets JPEG recompression quality for ELA only. | Optional (default: 95) | 75, 85, 90, 95, 100 | - |
+| **Largest image** | Skips pixel analysis above this size. Structure and metadata can still be examined. | Optional (default: 100 Mpx) | 25, 50, 100, 120 Mpx | - |
+| **Timeout (s)** | Limits worker time per image. A timeout produces PARSER_FAILED. | Optional (default: 120 s) | 60, 120, 300, 600, 1800 s | - |
+| **Memory (MB)** | Sets the memory limit for the image worker. | Optional (default: 2048 MB) | 1024, 2048, 4096, 8192, 16384 MB | - |
+| **All items** | Requests reports for every processed item. | Optional (default: Ticked) | Select this option. | - |
+| **Flagged items only** | Skips item reports for status ok. Statistics still include these items. | Optional (default: Unticked) | Select this option. | - |
+| **Reference images** | Compares parsed images with successfully parsed references. A property must apply to the item and agree across the parsed references. | Optional (default: Empty) | Separate paths with ; and press Enter. Use known originals from the same device. | Each added path must point to a file. |
+| **Add reference** | Adds the typed references to the list. | Button | Click after entering paths. | - |
+| **Browse…** | Selects reference images on Windows. | Button | jpg, jpeg, png, webp, heic, heif | - |
+| **x** | Removes a reference from the list only. | Button | Click x beside the reference. | - |
+| **Extra fingerprint DB** | Adds fingerprints to the bundled database for this analysis. | Optional (default: Empty) | Enter a fingerprint JSON path and leave the field. | A missing file blocks the run. |
+| **Browse…** | Selects the extra fingerprint database on Windows. | Button | Select a JSON file. | - |
+| **Report language** | Selects the languages of the statistics, technical reviews and summaries. The custody form follows the jurisdiction. | Optional (default: English) | Choose English, Español, Français or All three (EN + ES + FR). | - |
+| **Output folder** | Sets where the run writes its logs and reports. With a case folder, the app fills and locks this field. | Required | Without a case, enter or browse to a writable folder. The initial value is rakvor-out. | Without a case, an empty path disables Start review. An unwritable path fails during the run. |
+| **Browse…** | Opens the picker for the output folder of a standalone run. | Button | On Windows, select a folder. The button is hidden when a case folder is set. | - |
+| **Examiner** | Names the examiner in the audit log and reports. | Optional (default: Operating-system user) | Enter a name. Clearing it restores the operating-system user for the run. | - |
+| **Case ID** | Adds the case reference to the reports. For a new case it is saved in case.json. | Optional (default: Empty (needed only to create a case)) | Enter an ID when creating a case. An existing case supplies its stored ID and rejects a different one. | A new case is refused without an ID. An existing case is refused if the supplied ID differs from the saved one. |
+| **Custody form** | Selects the custody form. Colombia produces Spanish and English. France produces French and English. An existing case uses its saved jurisdiction. | Optional (default: Colombia (Fiscalía)) | Choose Colombia (Fiscalía) or France (scellé). | - |
+| **Trusted timestamp** | Requests an RFC 3161 timestamp for the audit chain head after the per-item reports, before the statistics report. | Optional (default: Ticked) | Tick to request a timestamp. Clear to skip the request. Turning it off skips timestamp requests only. Set RV_NO_UPDATE_CHECK=1 before launch to skip the update check. | - |
+| **TSA address** | Sets the address for the timestamp request. A failed request leaves the timestamp pending and the run can continue. | Optional (default: http://timestamp.digicert.com) | Enter the HTTP or HTTPS address of a timestamping authority. An empty address or an unsupported scheme leaves the timestamp pending. The field is editable when timestamping is enabled. | - |
+| **Signing certificate (.p12/.pfx)** | Supplies a PKCS#12 file for signing the generated PDFs. | Optional (default: Empty (unsigned PDFs)) | Enter the file path or use Browse on Windows. The app rejects a path that does not point to a file. | - |
+| **Browse…** | Opens the picker for a PKCS#12 signing file. | Button | On Windows, select a .p12 or .pfx file. | - |
+| **Certificate password** | Unlocks the PKCS#12 file. The password stays in memory and is never logged. | Optional (default: Empty) | Enter the file's password if it has one. The run fails if the file cannot be opened. | - |
+| **Start review** | Starts the analysis. The evidence and run settings are locked while it runs. | Button | Click once there is a case folder or both an evidence entry and a nonblank output folder. Further validation takes place after clicking. | - |
+| **Cancel** | During intake, requests a stop without analysis. Otherwise checked between files and hashing chunks. Current image analysis finishes first. Partial reports depend on successful output. | Button | Click while the run is in progress. | - |
+| **Evidence IDs** | Shows, for each file linked to the case, its evidence ID and the result of the comparison with the registry: verified, mismatch or not in the case registry. | Optional (default: Expanded) | Click the heading to expand or collapse it when case results are available. | - |
+| **Open report** | Opens the HTML statistics report in the selected report language (English when All three is selected). | Button | Click when a completed or cancelled run shows its results. | - |
+| **Open log folder** | Opens the run's log folder. | Button | Click when a completed or cancelled run shows its results. | - |
+| **Open hash report** | Opens the intake statistics or their folder if the HTML file is absent. | Button | Click when the intake report folder is available. | - |
+| **View image** | Opens the image viewer for this row. | Button | Click on a row with a viewer item. | - |
+| **Warnings** | Lists warnings from the run, including a failed timestamp request. | Optional (default: Collapsed) | Click the heading to expand or collapse it when warnings are present. | - |
+
+What it writes and shows:
+
+- Without a case, &lt;OUT&gt;/logs/&lt;RUN-ID&gt;/ holds audit.jsonl, audit.log, hashes.csv and environment.json. &lt;OUT&gt;/reports/&lt;RUN-ID&gt;/ holds statistics.json and statistics.&lt;LANG&gt;.html and statistics.&lt;LANG&gt;.pdf. Each item selected for reporting has an items/&lt;INDEX&gt;-&lt;FILENAME&gt;/ subfolder with technical.json, summary.json, custody.json and the corresponding .&lt;LANG&gt;.html and .&lt;LANG&gt;.pdf files. Statistics, technical reviews and summaries use the selected report languages. Custody forms use the jurisdiction's languages.
+- For parsed images, item folders can contain structure.json, metadata.json and, for decoded pixels, maps/original.png and applicable maps: ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl records hashes of environment.json, hashes.csv, generated item and statistics reports and successfully hashed image JSON and PNG outputs. The human-readable copy audit.log is not verified.
+- With a case, those files go into logs/ and reports/ under &lt;CASE&gt;/runs/rv-imgauth/&lt;RUN-ID&gt;/. The run appends run_started and run_finished to case-log.jsonl. Creating a case writes case.json. Only RV HashInv writes evidence/registry.json and evidence/registry.csv during intake.
+- If the RFC 3161 timestamp succeeds, timestamp-&lt;SEQ&gt;.tsr and timestamp-&lt;SEQ&gt;.json are written in the log folder. The sequence number is padded to at least five digits. If the request fails, the app records the timestamp as pending and shows a warning.
+- The window shows progress, timing, file and error counts, findings by severity, the results per file, case evidence IDs when available, and warnings. Help actions join the GUI actions queued for the next run's audit preamble.
+- Run verify-log separately. A successful check found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor.
+
+### Image viewer
+
+Compare the saved preview with analysis maps without reopening the evidence.
+
+1. Select an item and an available map. Check digest indicators when recorded hashes are available.
+2. Choose a view. Zoom with the wheel and drag to pan. Maps scale to the preview.
+3. Read findings alongside structure and metadata.
+
+| Field (as shown) | What it means | Required? | What to enter | Invalid when |
+| --- | --- | --- | --- | --- |
+| **Interface language** | Changes window labels and help independently of the report language. | Optional (default: English) | Choose English, Español or Français. | - |
+| **Back to results** | Returns to the results table. | Button | Click to close the viewer. | - |
+| **Item** | Switches images and resets the map, zoom, pan and filter. | Optional (default: Selected row) | Choose a file name. | - |
+| **Overlay** | Changes the map while keeping the same region in view. | Optional (default: First available map) | Select a map written for this item. | Disabled without maps. |
+| **Side by side** | Places preview and map in adjacent panes. | Optional (default: Ticked) | Select this option. | - |
+| **Blended** | Superimposes the map on the preview. | Optional (default: Unticked) | Select this option. | - |
+| **Overlay opacity** | Controls map visibility in blended mode. | Optional (default: 0.50) | Slide from 0 to 1. | - |
+| ** - ** | Reduces zoom down to 50%. | Button | Click once per step. | - |
+| ** + ** | Increases zoom up to 1600%. | Button | Click once per step. | - |
+| **Fit** | Resets zoom to 100% and centres the view. | Button | Click after zooming or panning. | - |
+| **Findings for this item** | Shows observations and their limits. | Optional (default: Expanded) | Click the heading to expand or collapse. | - |
+| **File structure** | Shows available file elements, offsets and lengths. | Optional (default: Collapsed) | Click the heading to expand or collapse. | - |
+| **Metadata** | Shows available tags and reading problems. | Optional (default: Expanded) | Click the heading to expand or collapse. | - |
+| **Filter tags…** | Filters metadata rows without regard to case. | Optional (default: Empty) | Type part of a group, tag or value when metadata loads. | - |
+
+What it writes and shows:
+
+- A change of displayed map, item or mode with a map selected records ui_map_viewed in review.jsonl beside audit.jsonl. If writing fails, the event is queued for the next run.
+
+The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.
+<!-- help:end -->
+
 ## Task 1: Analyse an image or a folder
 
 1. Check the build once on this PC: `rv-imgauth self-test` must print `PASS` for every algorithm (exit code 0).
@@ -207,9 +317,7 @@ belongs to another case or an unknown evidence id.
 
 **What it writes:** nothing. It only reads.
 
-**How to read the result:** `OK` (exit code 0) means that no entry was edited, deleted or re-ordered, that each
-timestamp token matches, that the review log (if any) is intact and anchored to this run, and that each report, map,
-`structure.json`, `metadata.json`, `hashes.csv` and `environment.json` still has the digest the log recorded. `BROKEN`
+**How to read the result:** `OK` (exit code 0) means verification found no edited, deleted or reordered entry. The checks on recorded output hashes, timestamp tokens and the linked review log, where present, passed. Detecting truncation or a full rewrite requires an outside anchor. `BROKEN`
 (exit code 3) lists one problem per line. Exit code 1 means that the log or the `--tsa-ca` file cannot be read.
 Revocation of the TSA certificate is never checked.
 
@@ -230,8 +338,7 @@ Revocation of the TSA certificate is never checked.
 
 **What it writes:** nothing. It only reads.
 
-**How to read the result:** `OK` (exit code 0) means that the case log, the registry, every run's audit log (of
-every Rakvor tool) and review log, and the runs' recorded outputs are intact. Warnings (for example a run still in
+**How to read the result:** `OK` (exit code 0) means the checks on the case log, registry, run and review logs and recorded outputs found no discrepancies. Warnings (for example a run still in
 progress) are printed but do not fail the check. `BROKEN` (exit code 3) lists each failed check. Exit code 1 means
 that the folder is not a case folder (no `case.json`).
 
@@ -324,7 +431,7 @@ unreadable database, or an export file that already exists; exit code 2 a usage 
 
 | Code | Meaning | Returned by |
 | --- | --- | --- |
-| 0 | Completed; no high-severity finding (verification commands: everything checked is intact). | every command |
+| 0 | Completed; no high-severity finding (verification commands: no discrepancy detected). | every command |
 | 1 | Runtime error: input not found, output not writable, case log locked, wrong certificate password, missing `--fingerprints-db` file, TSA unreachable (`timestamp` only; `analyze` shows `timestamp: pending` and goes on), not a case folder, a failed self-test, a file that cannot be learned from or an export file that exists, or an update check that could not be made. | `analyze`, `verify-log`, `verify-case`, `timestamp`, `self-test`, `fingerprints`, `update-check` |
 | 2 | Usage error: unknown option, bad value, more than two algorithms, case folder of another case, unknown evidence id, unknown fingerprint category. | every command (unknown option); `analyze`, `fingerprints learn` |
 | 3 | At least one high-severity finding, a broken audit or review log, a failed case check, or (for `update-check`) a newer release. | `analyze`, `verify-log`, `verify-case`, `timestamp`, `update-check` |
@@ -344,4 +451,4 @@ flowchart TB
 
 Without `--case-dir`, each run creates `logs/<RUN-ID>/` and `reports/<RUN-ID>/` under `--out` (default
 `.\rakvor-out`, relative to the current folder). With `--case-dir`, they go to `<CASE>/runs/rv-imgauth/<RUN-ID>/`.
-Keep the log folder with the reports: it is the proof of what was done.
+Keep the log folder with the reports: it records the work performed.

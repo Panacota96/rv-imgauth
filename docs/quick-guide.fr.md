@@ -89,6 +89,116 @@ consignés : `ui_hash_selection_changed`, `ui_language_changed`, `ui_interface_l
 une image, la visionneuse la compare à l'empreinte du journal d'audit (vert : correspond ; rouge : modifiée après
 l'exécution).
 
+**Mode d'emploi** ouvre l'aide. Sélectionnez **Fermer** ou appuyez sur Échap pour revenir au formulaire. Sélectionnez **Ouvrir le guide** pour ouvrir le guide rapide installé.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### Analyse des images
+
+Examinez la structure, les métadonnées et les indices de compression. Utilisez les constats pour orienter l'examen.
+
+1. Ajoutez des images ou des dossiers, ou utilisez les chemins enregistrés dans l'affaire.
+2. Choisissez les empreintes, cartes et limites. Ajoutez des références connues si possible.
+3. Vérifiez la sortie et les options de confiance. Cliquez sur Lancer l'analyse.
+4. Examinez les résultats avec Voir l'image.
+
+| Champ (tel qu'affiché) | Ce qu'il signifie | Obligatoire ? | Quoi saisir | Invalide si |
+| --- | --- | --- | --- | --- |
+| **Langue de l'interface** | Change la langue de la fenêtre et de l'aide, indépendamment de celle des rapports. | Facultatif (par défaut : English) | Choisissez English, Español ou Français. | - |
+| **1. Éléments de preuve** | Fichiers et dossiers à analyser. Si un dossier d'affaire est renseigné et que la liste est vide, l'application utilise les chemins du registre. | Obligatoire | Ajoutez des fichiers ou des dossiers à la liste, ou renseignez un dossier d'affaire. | L'enregistrement avec RV HashInv exige toujours une liste explicite. Sans dossier d'affaire, une liste vide désactive Lancer l'analyse. Si le registre de l'affaire est vide, ajoutez au moins un élément. Un chemin inaccessible ou non pris en charge provoque une erreur à la collecte des entrées. |
+| **Ajouter des fichiers…** | Ajoute les fichiers sélectionnés à la liste des éléments. | Bouton | Sous Windows, choisissez un ou plusieurs fichiers dans le sélecteur. | - |
+| **Ajouter un dossier…** | Ajoute le dossier sélectionné à la liste des éléments. | Bouton | Sous Windows, choisissez un dossier dans le sélecteur. | - |
+| **…ou saisissez / collez un chemin puis Entrée** | Permet de saisir ou de coller le chemin d'un fichier ou d'un dossier. | Facultatif (par défaut : Vide) | Saisissez un chemin, puis appuyez sur Entrée ou cliquez sur Ajouter le chemin. | - |
+| **Ajouter le chemin** | Ajoute le chemin saisi à la liste des éléments. | Bouton | Cliquez après avoir saisi un chemin. Si le champ est vide, le bouton est sans effet. | - |
+| **x** | Retire une entrée de la liste sans supprimer le fichier ni le dossier. | Bouton | Cliquez sur le x à côté de l'entrée. | - |
+| **Inclure les sous-dossiers** | Inclut les sous-dossiers lors de la collecte des fichiers dans un dossier d'entrée. | Facultatif (par défaut : Cochée) | Cochez la case pour inclure les sous-dossiers. Décochez-la pour vous limiter aux fichiers du premier niveau. | - |
+| **Dossier de l'affaire** | Fixe la sortie dans l'affaire. RV Hub peut fournir le dossier. Les fichiers dont le hachage a réussi sont comparés aux entrées correspondantes du registre si elles existent. | Facultatif (par défaut : Vide) | Saisissez un chemin et quittez le champ pour l'appliquer, ou utilisez Parcourir sous Windows. Pour une nouvelle affaire, renseignez aussi Référence du dossier. | Une nouvelle affaire exige un identifiant. Une affaire existante est refusée si son journal ou son registre est invalide, ou si l'identifiant saisi diffère de celui enregistré. |
+| **Parcourir…** | Ouvre le sélecteur du dossier d'affaire. | Bouton | Sous Windows, sélectionnez un dossier. | - |
+| **Enregistrer d'abord les éléments de preuve avec RV HashInv** | Lance RV HashInv en premier pour enregistrer les éléments dans l'affaire. | Facultatif (par défaut : Décochée) | Indiquez un dossier d'affaire et ajoutez des fichiers ou dossiers. | Des entrées explicites et un rv-hashinv utilisable sont requis. Un échec de cet enregistrement bloque l'analyse. |
+| **2. Algorithmes d'empreinte (1 ou 2)** | Définit les empreintes à calculer pour chaque fichier. Dans une affaire, l'application peut ajouter ou remplacer un algorithme pour comparer les empreintes avec celles du registre. | Obligatoire | Sélectionnez un ou deux algorithmes. La case sha256 est cochée au démarrage. | La dernière case cochée ne peut pas être décochée. Lorsque deux cases sont cochées, les autres sont désactivées. |
+| **md5** | Calcule l'empreinte md5 de chaque fichier. | Facultatif (par défaut : Décochée) | Cochez ou décochez la case dans la limite d'un ou deux algorithmes. | - |
+| **sha1** | Calcule l'empreinte sha1 de chaque fichier. | Facultatif (par défaut : Décochée) | Cochez ou décochez la case dans la limite d'un ou deux algorithmes. | - |
+| **sha256** | Calcule l'empreinte sha256 de chaque fichier. | Facultatif (par défaut : Cochée) | Cochez ou décochez la case dans la limite d'un ou deux algorithmes. | - |
+| **sha512** | Calcule l'empreinte sha512 de chaque fichier. | Facultatif (par défaut : Décochée) | Cochez ou décochez la case dans la limite d'un ou deux algorithmes. | - |
+| **sha3-256** | Calcule l'empreinte sha3-256 de chaque fichier. | Facultatif (par défaut : Décochée) | Cochez ou décochez la case dans la limite d'un ou deux algorithmes. | - |
+| **blake3** | Calcule l'empreinte blake3 de chaque fichier. | Facultatif (par défaut : Décochée) | Cochez ou décochez la case dans la limite d'un ou deux algorithmes. | - |
+| **Niveau d'erreur (ELA)** | Montre les différences de recompression des images JPEG décodées. | Facultatif (par défaut : Cochée) | Cochez pour activer ou décochez pour ignorer. | - |
+| **Bruit** | Montre le bruit résiduel et les niveaux de bruit des pixels décodés. | Facultatif (par défaut : Cochée) | Cochez pour activer ou décochez pour ignorer. | - |
+| **Fantômes JPEG** | Compare les recompressions JPEG de qualité 50, 60, 70, 80 et 90 sur les JPEG décodés de 24 MP au maximum. | Facultatif (par défaut : Décochée) | Cochez pour activer ou décochez pour ignorer. | - |
+| **Détection de copier-déplacer** | Recherche des zones similaires dans l'image décodée. | Facultatif (par défaut : Cochée) | Cochez pour activer ou décochez pour ignorer. | - |
+| **Qualité JPEG pour l'ELA** | Règle la qualité de recompression JPEG pour ELA uniquement. | Facultatif (par défaut : 95) | 75, 85, 90, 95, 100 | - |
+| **Plus grande image** | Ignore l'analyse des pixels au-delà de cette taille. La structure et les métadonnées restent analysables. | Facultatif (par défaut : 100 Mpx) | 25, 50, 100, 120 Mpx | - |
+| **Délai max. (s)** | Limite la durée du processus par image. Un dépassement produit PARSER_FAILED. | Facultatif (par défaut : 120 s) | 60, 120, 300, 600, 1800 s | - |
+| **Mémoire (Mo)** | Fixe la limite de mémoire du processus de traitement des images. | Facultatif (par défaut : 2048 MB) | 1024, 2048, 4096, 8192, 16384 MB | - |
+| **Tous les fichiers** | Demande des rapports pour chaque élément traité. | Facultatif (par défaut : Cochée) | Sélectionnez cette option. | - |
+| **Fichiers signalés uniquement** | Omet les rapports individuels de statut ok. Les statistiques incluent ces éléments. | Facultatif (par défaut : Décochée) | Sélectionnez cette option. | - |
+| **Images de référence** | Compare les images analysées aux références dont la lecture et l'analyse ont réussi. La propriété doit être applicable à cet élément et identique dans toutes les références analysées. | Facultatif (par défaut : Vide) | Séparez les chemins par ; et appuyez sur Entrée. Utilisez des originaux connus du même appareil. | Chaque chemin ajouté doit désigner un fichier. |
+| **Ajouter une référence** | Ajoute les références saisies à la liste. | Bouton | Cliquez après avoir saisi les chemins. | - |
+| **Parcourir…** | Sélectionne les images de référence sous Windows. | Bouton | jpg, jpeg, png, webp, heic, heif | - |
+| **x** | Retire une référence de la liste uniquement. | Bouton | Cliquez sur x à côté de la référence. | - |
+| **Base d'empreintes supplémentaire** | Ajoute des empreintes à la base intégrée pour cette analyse. | Facultatif (par défaut : Vide) | Saisissez le chemin du fichier JSON des empreintes et quittez le champ. | Un fichier introuvable bloque le lancement. |
+| **Parcourir…** | Sélectionne la base supplémentaire d'empreintes sous Windows. | Bouton | Sélectionnez un fichier JSON. | - |
+| **Langue des rapports** | Détermine les langues des statistiques, des analyses techniques et des synthèses. La fiche de chaîne de conservation suit la juridiction. | Facultatif (par défaut : English) | Choisissez English, Español, Français ou Les trois (EN + ES + FR). | - |
+| **Dossier de sortie** | Indique où écrire les journaux et les rapports. Si un dossier d'affaire est renseigné, l'application remplit et verrouille ce champ. | Obligatoire | Sans affaire, saisissez ou sélectionnez un dossier accessible en écriture. La valeur initiale est rakvor-out. | Sans dossier d'affaire, un chemin vide désactive Lancer l'analyse. L'exécution échoue si le dossier n'est pas accessible en écriture. |
+| **Parcourir…** | Ouvre le sélecteur du dossier de sortie pour une exécution hors affaire. | Bouton | Sous Windows, sélectionnez un dossier. Le bouton est masqué lorsqu'un dossier d'affaire est renseigné. | - |
+| **Expert** | Identifie l'expert dans le journal d'audit et les rapports. | Facultatif (par défaut : Nom d'utilisateur du système) | Saisissez un nom. Si le champ est vide, l'application reprend le nom d'utilisateur du système. | - |
+| **Référence du dossier** | Ajoute la référence de l'affaire aux rapports. Pour une nouvelle affaire, elle est enregistrée dans case.json. | Facultatif (par défaut : Vide (nécessaire uniquement pour créer une affaire)) | Saisissez un identifiant pour créer une affaire. Une affaire existante fournit son identifiant enregistré et refuse un identifiant différent. | Une nouvelle affaire est refusée sans identifiant. Une affaire existante est refusée si l'identifiant saisi diffère de celui enregistré. |
+| **Fiche de possession** | Sélectionne la fiche de chaîne de conservation. Pour la Colombie, elle est produite en espagnol et en anglais. Pour la France, elle est produite en français et en anglais. Une affaire existante utilise sa juridiction enregistrée. | Facultatif (par défaut : Colombie (Fiscalía)) | Choisissez Colombie (Fiscalía) ou France (scellé). | - |
+| **Horodatage de confiance** | Demande un horodatage RFC 3161 de la dernière empreinte de la chaîne d'audit après les rapports par élément et avant le rapport statistique. | Facultatif (par défaut : Cochée) | Cochez la case pour demander l'horodatage. Décochez-la pour omettre la requête. La désactivation évite uniquement les demandes d'horodatage. Définissez RV_NO_UPDATE_CHECK=1 avant le lancement pour éviter la recherche de mises à jour. | - |
+| **Adresse de la TSA** | Indique l'adresse à laquelle envoyer la requête d'horodatage. En cas d'échec de la requête, l'horodatage reste en attente et l'exécution peut se poursuivre. | Facultatif (par défaut : http://timestamp.digicert.com) | Saisissez l'adresse HTTP ou HTTPS d'une autorité d'horodatage. Une adresse vide ou un schéma non pris en charge laisse l'horodatage en attente. Le champ est modifiable si l'horodatage est activé. | - |
+| **Certificat de signature (.p12/.pfx)** | Désigne le fichier PKCS#12 à utiliser pour signer les PDF générés. | Facultatif (par défaut : Vide (PDF non signés)) | Saisissez le chemin du fichier ou utilisez Parcourir sous Windows. L'application refuse un chemin qui ne mène pas à un fichier. | - |
+| **Parcourir…** | Ouvre le sélecteur du fichier de signature PKCS#12. | Bouton | Sous Windows, sélectionnez un fichier .p12 ou .pfx. | - |
+| **Mot de passe du certificat** | Permet d'ouvrir le fichier PKCS#12. Le mot de passe reste en mémoire et ne figure jamais dans les journaux. | Facultatif (par défaut : Vide) | Saisissez le mot de passe du fichier s'il en a un. L'exécution échoue si le fichier ne peut pas être ouvert. | - |
+| **Lancer l'analyse** | Lance l'analyse. La liste des éléments et les paramètres de l'exécution sont verrouillés pendant le traitement. | Bouton | Cliquez après avoir renseigné un dossier d'affaire ou ajouté au moins un élément et renseigné un dossier de sortie. D'autres contrôles ont lieu après le clic. | - |
+| **Annuler** | Pendant l'enregistrement, demande un arrêt sans analyse. Ensuite, la demande est contrôlée entre les fichiers et les blocs de hachage. L'analyse en cours se termine avant l'arrêt. Les rapports partiels dépendent du succès de l'écriture. | Bouton | Cliquez pendant l'exécution. | - |
+| **ID des éléments** | Affiche, pour chaque fichier rattaché à l'affaire, son identifiant d'élément et le résultat de la comparaison avec le registre : vérifié, non concordant ou absent du registre de l'affaire. | Facultatif (par défaut : Dépliée) | Cliquez sur le titre pour déplier ou replier la liste lorsque les résultats de l'affaire sont disponibles. | - |
+| **Ouvrir le rapport** | Ouvre le rapport statistique HTML dans la langue de rapport sélectionnée (en anglais si les trois sont sélectionnées). | Bouton | Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés. | - |
+| **Ouvrir le dossier des journaux** | Ouvre le dossier des journaux de l'exécution. | Bouton | Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés. | - |
+| **Ouvrir le rapport d'empreintes** | Ouvre les statistiques d'enregistrement ou leur dossier si le HTML manque. | Bouton | Cliquez si le dossier du rapport d'enregistrement est disponible. | - |
+| **Voir l'image** | Ouvre la visionneuse pour cette ligne. | Bouton | Cliquez sur une ligne disponible dans la visionneuse. | - |
+| **Avertissements** | Liste les avertissements de l'exécution, notamment l'échec éventuel de la requête d'horodatage. | Facultatif (par défaut : Repliée) | Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents. | - |
+
+Ce qu'il écrit et affiche:
+
+- Sans affaire, &lt;OUT&gt;/logs/&lt;RUN-ID&gt;/ contient audit.jsonl, audit.log, hashes.csv et environment.json. &lt;OUT&gt;/reports/&lt;RUN-ID&gt;/ contient statistics.json et statistics.&lt;LANG&gt;.html et statistics.&lt;LANG&gt;.pdf. Chaque élément retenu pour les rapports a un sous-dossier items/&lt;INDEX&gt;-&lt;FILENAME&gt;/ contenant technical.json, summary.json, custody.json et les fichiers .&lt;LANG&gt;.html et .&lt;LANG&gt;.pdf correspondants. Les statistiques, les analyses techniques et les synthèses utilisent les langues de rapport sélectionnées. Les fiches de chaîne de conservation utilisent les langues de la juridiction.
+- Pour les images analysées, les dossiers individuels peuvent contenir structure.json, metadata.json et, pour les pixels décodés, maps/original.png et les cartes applicables : ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl consigne les empreintes de environment.json, hashes.csv, des rapports individuels et statistiques générés et des sorties JSON et PNG des images dont le hachage a réussi. La copie lisible audit.log n'est pas vérifiée.
+- Avec une affaire, ces fichiers sont écrits dans logs/ et reports/ sous &lt;CASE&gt;/runs/rv-imgauth/&lt;RUN-ID&gt;/. L'exécution ajoute run_started et run_finished à case-log.jsonl. La création d'une affaire écrit case.json. Seul RV HashInv écrit evidence/registry.json et evidence/registry.csv lors de l'enregistrement.
+- Si l'horodatage RFC 3161 aboutit, timestamp-&lt;SEQ&gt;.tsr et timestamp-&lt;SEQ&gt;.json sont écrits dans le dossier des journaux. Le numéro de séquence est complété par des zéros pour atteindre au moins cinq chiffres. Si la requête échoue, l'application consigne l'horodatage comme étant en attente et affiche un avertissement.
+- La fenêtre indique la progression, les temps de traitement, le nombre de fichiers et d'erreurs, les constats par gravité, les résultats par fichier, les identifiants des éléments de l'affaire s'ils sont disponibles, et les avertissements. Les actions liées à l'aide rejoignent les autres actions de l'interface dans le préambule du journal d'audit de la prochaine exécution.
+- Lancez verify-log séparément. Un contrôle réussi indique que la vérification n'a trouvé aucune entrée modifiée, supprimée ou réordonnée. Détecter une troncature ou une réécriture complète exige un point d'ancrage externe.
+
+### Visionneuse d'images
+
+Comparez l'aperçu enregistré aux cartes sans rouvrir l'élément de preuve.
+
+1. Sélectionnez un élément et une carte disponible. Consultez les indicateurs si des empreintes sont enregistrées.
+2. Choisissez une vue. Zoomez avec la molette et faites glisser pour déplacer. Les cartes sont adaptées à l'aperçu.
+3. Consultez les constats avec la structure et les métadonnées.
+
+| Champ (tel qu'affiché) | Ce qu'il signifie | Obligatoire ? | Quoi saisir | Invalide si |
+| --- | --- | --- | --- | --- |
+| **Langue de l'interface** | Change la langue de la fenêtre et de l'aide, indépendamment de celle des rapports. | Facultatif (par défaut : English) | Choisissez English, Español ou Français. | - |
+| **Retour aux résultats** | Revient au tableau des résultats. | Bouton | Cliquez pour fermer la visionneuse. | - |
+| **Fichier** | Change d'image et réinitialise carte, zoom, déplacement et filtre. | Facultatif (par défaut : Ligne sélectionnée) | Choisissez un nom de fichier. | - |
+| **Superposition** | Change de carte en conservant la zone visible. | Facultatif (par défaut : Première carte disponible) | Choisissez une carte produite pour cet élément. | Désactivé sans carte. |
+| **Côte à côte** | Affiche aperçu et carte côte à côte. | Facultatif (par défaut : Cochée) | Sélectionnez cette option. | - |
+| **Superposé** | Superpose la carte à l'aperçu. | Facultatif (par défaut : Décochée) | Sélectionnez cette option. | - |
+| **Opacité de la carte** | Règle la visibilité de la carte en superposition. | Facultatif (par défaut : 0.50) | Faites glisser de 0 à 1. | - |
+| ** - ** | Réduit le zoom jusqu'à 50 %. | Bouton | Cliquez une fois par cran. | - |
+| ** + ** | Augmente le zoom jusqu'à 1600 %. | Bouton | Cliquez une fois par cran. | - |
+| **Ajuster** | Rétablit le zoom à 100 % et recentre la vue. | Bouton | Cliquez après un zoom ou un déplacement. | - |
+| **Constats pour ce fichier** | Présente les observations et leurs limites. | Facultatif (par défaut : Développé) | Cliquez sur le titre pour développer ou réduire. | - |
+| **Structure du fichier** | Affiche les éléments, positions et longueurs disponibles. | Facultatif (par défaut : Réduit) | Cliquez sur le titre pour développer ou réduire. | - |
+| **Métadonnées** | Affiche les balises disponibles et les problèmes de lecture. | Facultatif (par défaut : Développé) | Cliquez sur le titre pour développer ou réduire. | - |
+| **Filtrer les balises…** | Filtre les lignes de métadonnées sans distinction de casse. | Facultatif (par défaut : Vide) | Saisissez une partie du groupe, de la balise ou de la valeur après chargement des métadonnées. | - |
+
+Ce qu'il écrit et affiche:
+
+- Un changement de carte, d'élément ou de mode avec une carte sélectionnée consigne ui_map_viewed dans review.jsonl à côté de audit.jsonl. En cas d'échec de l'écriture, l'événement est mis en attente pour la prochaine exécution.
+
+Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.
+<!-- help:end -->
+
 ## Tâche 1 : Analyser une image ou un dossier
 
 1. Vérifiez une fois la version installée sur ce PC : `rv-imgauth self-test` doit afficher `PASS` pour chaque
@@ -218,10 +328,7 @@ affaire ou un identifiant d'élément inconnu.
 
 **Ce qu'elle écrit :** rien. Elle lit seulement.
 
-**Comment lire le résultat :** `OK` (code de sortie 0) signifie qu'aucune entrée n'a été modifiée, supprimée ni
-réordonnée, que chaque jeton d'horodatage correspond, que le journal de revue (s'il existe) est intact et ancré à cette
-exécution, et que chaque rapport, carte, `structure.json`, `metadata.json`, `hashes.csv` et `environment.json` a
-toujours l'empreinte consignée par le journal. `BROKEN` (code de sortie 3) liste un problème par ligne. Le code de
+**Comment lire le résultat :** Avec `OK` (code de sortie 0), la vérification n'a trouvé aucune entrée modifiée, supprimée ou réordonnée. Les contrôles des empreintes de sortie consignées, des jetons d'horodatage et du journal de revue lié, le cas échéant, ont réussi. Détecter une troncature ou une réécriture complète exige un point d'ancrage externe. `BROKEN` (code de sortie 3) liste un problème par ligne. Le code de
 sortie 1 signifie que le journal ou le fichier `--tsa-ca` ne peut pas être lu. La révocation du certificat de la TSA
 n'est jamais vérifiée.
 
@@ -242,9 +349,7 @@ n'est jamais vérifiée.
 
 **Ce qu'elle écrit :** rien. Elle lit seulement.
 
-**Comment lire le résultat :** `OK` (code de sortie 0) signifie que le journal de l'affaire, le registre, le journal
-d'audit (de tout outil Rakvor) et le journal de revue de chaque exécution, et les sorties consignées par les
-exécutions, sont intacts. Les avertissements (par exemple une exécution encore en cours) sont affichés mais ne font pas
+**Comment lire le résultat :** Avec `OK` (code de sortie 0), les contrôles du journal de l'affaire, du registre, des journaux d'exécution et de revue et des sorties consignées n'ont révélé aucun écart. Les avertissements (par exemple une exécution encore en cours) sont affichés mais ne font pas
 échouer la vérification. `BROKEN` (code de sortie 3) liste chaque contrôle en échec. Le code de sortie 1 signifie que
 le dossier n'est pas un dossier d'affaire (pas de `case.json`).
 
@@ -339,7 +444,7 @@ existe déjà ; le code de sortie 2, une erreur d'utilisation (catégorie inconn
 
 | Code | Signification | Renvoyé par |
 | --- | --- | --- |
-| 0 | Terminé ; aucune constatation de gravité élevée (commandes de vérification : tout ce qui est vérifié est intact). | toutes les commandes |
+| 0 | Terminé ; aucune constatation de gravité élevée (commandes de vérification : aucun écart détecté). | toutes les commandes |
 | 1 | Erreur d'exécution : entrée introuvable, sortie non inscriptible, journal de l'affaire verrouillé, mauvais mot de passe du certificat, fichier `--fingerprints-db` absent, TSA injoignable (`timestamp` seulement ; `analyze` affiche `timestamp: pending` et continue), dossier qui n'est pas une affaire, autotest en échec, fichier dont on ne peut rien apprendre ou fichier d'export qui existe déjà, ou vérification des mises à jour impossible. | `analyze`, `verify-log`, `verify-case`, `timestamp`, `self-test`, `fingerprints`, `update-check` |
 | 2 | Erreur d'utilisation : option inconnue, valeur incorrecte, plus de deux algorithmes, dossier d'une autre affaire, identifiant d'élément inconnu, catégorie d'empreinte inconnue. | toutes les commandes (option inconnue) ; `analyze`, `fingerprints learn` |
 | 3 | Au moins une constatation de gravité élevée, un journal d'audit ou de revue rompu, un contrôle de l'affaire en échec ou (pour `update-check`) une version plus récente. | `analyze`, `verify-log`, `verify-case`, `timestamp`, `update-check` |
@@ -359,4 +464,4 @@ flowchart TB
 
 Sans `--case-dir`, chaque exécution crée `logs/<RUN-ID>/` et `reports/<RUN-ID>/` sous `--out` (par défaut
 `.\rakvor-out`, relatif au dossier courant). Avec `--case-dir`, ils vont dans `<CASE>/runs/rv-imgauth/<RUN-ID>/`.
-Gardez le dossier des journaux avec les rapports : c'est la preuve de ce qui a été fait.
+Gardez le dossier des journaux avec les rapports : il documente le travail effectué.

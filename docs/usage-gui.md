@@ -6,6 +6,20 @@ machines without a graphics driver (software rendering).
 
 ![Image viewer: original and copy-move overlay side by side, findings, structure and metadata panels](img/viewer.png)
 
+## How to use
+
+Use the top bar to open help for the current screen. Switch screens inside help without changing the form. Hover over a control for its meaning. An asterisk marks required fields.
+
+The next run can record these queued actions: `ui_help_opened`, `ui_help_screen_selected`, `ui_help_guide_opened`, `ui_help_closed`.
+
+```mermaid
+flowchart TD
+    A["How to use"] --> B["Image review / Image viewer"]
+    B --> C["Steps / Fields and buttons / What it writes and shows"]
+    B --> D["Open the guide"]
+    B --> E["Close / Escape"]
+```
+
 ## Workflow
 
 ```mermaid

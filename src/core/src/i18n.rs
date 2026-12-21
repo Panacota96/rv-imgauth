@@ -75,6 +75,10 @@ pub fn fill(template: &str, params: &BTreeMap<String, String>) -> String {
 }
 
 impl Catalog {
+    pub fn root(&self) -> &Value {
+        &self.data
+    }
+
     pub fn labels(&self) -> &Value {
         &self.data["labels"]
     }

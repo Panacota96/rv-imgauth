@@ -8,6 +8,20 @@ l'application fonctionne aussi sur des machines virtuelles sans pilote graphique
 
 ![Visionneuse d'images : l'original et la superposition copier-déplacer côte à côte, panneaux des constats, de la structure et des métadonnées](img/viewer.png)
 
+## Mode d'emploi
+
+Ouvrez l'aide de l'écran actif dans la barre supérieure. Changez de rubrique sans modifier le formulaire. Survolez une commande pour afficher son rôle. Un astérisque indique les champs obligatoires.
+
+La prochaine exécution peut consigner ces actions en attente : `ui_help_opened`, `ui_help_screen_selected`, `ui_help_guide_opened`, `ui_help_closed`.
+
+```mermaid
+flowchart TD
+    A["Mode d'emploi"] --> B["Analyse des images / Visionneuse d'images"]
+    B --> C["Étapes / Champs et boutons / Ce qu'il écrit et affiche"]
+    B --> D["Ouvrir le guide"]
+    B --> E["Fermer / Escape"]
+```
+
 ## Déroulement
 
 ```mermaid

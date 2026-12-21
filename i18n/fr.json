@@ -652,6 +652,548 @@
     "col_length": "Longueur",
     "pixel_at": "Pixel",
     "metadata_empty": "Le fichier ne contient aucune balise de métadonnées.",
-    "review_log_failed": "Impossible d'écrire le journal de revue de cette exécution ; la consultation sera consignée dans le journal d'audit de la prochaine exécution :"
+    "review_log_failed": "Impossible d'écrire le journal de revue de cette exécution ; la consultation sera consignée dans le journal d'audit de la prochaine exécution :",
+    "remove_mark": "x",
+    "md5": "md5",
+    "sha1": "sha1",
+    "sha256": "sha256",
+    "sha512": "sha512",
+    "sha3-256": "sha3-256",
+    "blake3": "blake3",
+    "tsa_url": "Adresse de la TSA",
+    "zoom_out": " - ",
+    "zoom_in": " + "
+  },
+  "help": {
+    "panel": {
+      "open": "Mode d'emploi",
+      "open_tip": "Aide de cet écran : à quoi il sert, les étapes, chaque champ (obligatoire ou facultatif) et ce qu'il écrit.",
+      "title": "Mode d'emploi",
+      "close": "Fermer",
+      "screens": "Écran :",
+      "purpose": "À quoi sert cet écran",
+      "steps": "Étapes",
+      "fields": "Champs et boutons",
+      "required_note": "Les champs marqués * sont obligatoires. Survolez un champ de la fenêtre pour voir ce qu'il signifie.",
+      "col_field": "Champ (tel qu'affiché)",
+      "col_meaning": "Ce qu'il signifie",
+      "col_required": "Obligatoire ?",
+      "col_input": "Quoi saisir",
+      "col_validation": "Invalide si",
+      "yes": "Obligatoire",
+      "no": "Facultatif",
+      "button": "Bouton",
+      "default": "par défaut : %{value}",
+      "outputs": "Ce qu'il écrit et affiche",
+      "read_only": "Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.",
+      "guide": "Guide complet (français)",
+      "guide_file": "quick-guide.fr.md",
+      "guide_open": "Ouvrir le guide",
+      "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
+      "escape": "La touche Échap ferme aussi ce panneau."
+    },
+    "main": {
+      "title": "Analyse des images",
+      "purpose": "Examinez la structure, les métadonnées et les indices de compression. Utilisez les constats pour orienter l'examen.",
+      "steps": [
+        "Ajoutez des images ou des dossiers, ou utilisez les chemins enregistrés dans l'affaire.",
+        "Choisissez les empreintes, cartes et limites. Ajoutez des références connues si possible.",
+        "Vérifiez la sortie et les options de confiance. Cliquez sur Lancer l'analyse.",
+        "Examinez les résultats avec Voir l'image."
+      ],
+      "outputs": [
+        "Sans affaire, <OUT>/logs/<RUN-ID>/ contient audit.jsonl, audit.log, hashes.csv et environment.json. <OUT>/reports/<RUN-ID>/ contient statistics.json et statistics.<LANG>.html et statistics.<LANG>.pdf. Chaque élément retenu pour les rapports a un sous-dossier items/<INDEX>-<FILENAME>/ contenant technical.json, summary.json, custody.json et les fichiers .<LANG>.html et .<LANG>.pdf correspondants. Les statistiques, les analyses techniques et les synthèses utilisent les langues de rapport sélectionnées. Les fiches de chaîne de conservation utilisent les langues de la juridiction.",
+        "Pour les images analysées, les dossiers individuels peuvent contenir structure.json, metadata.json et, pour les pixels décodés, maps/original.png et les cartes applicables : ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl consigne les empreintes de environment.json, hashes.csv, des rapports individuels et statistiques générés et des sorties JSON et PNG des images dont le hachage a réussi. La copie lisible audit.log n'est pas vérifiée.",
+        "Avec une affaire, ces fichiers sont écrits dans logs/ et reports/ sous <CASE>/runs/rv-imgauth/<RUN-ID>/. L'exécution ajoute run_started et run_finished à case-log.jsonl. La création d'une affaire écrit case.json. Seul RV HashInv écrit evidence/registry.json et evidence/registry.csv lors de l'enregistrement.",
+        "Si l'horodatage RFC 3161 aboutit, timestamp-<SEQ>.tsr et timestamp-<SEQ>.json sont écrits dans le dossier des journaux. Le numéro de séquence est complété par des zéros pour atteindre au moins cinq chiffres. Si la requête échoue, l'application consigne l'horodatage comme étant en attente et affiche un avertissement.",
+        "La fenêtre indique la progression, les temps de traitement, le nombre de fichiers et d'erreurs, les constats par gravité, les résultats par fichier, les identifiants des éléments de l'affaire s'ils sont disponibles, et les avertissements. Les actions liées à l'aide rejoignent les autres actions de l'interface dans le préambule du journal d'audit de la prochaine exécution.",
+        "Lancez verify-log séparément. Un contrôle réussi indique que la vérification n'a trouvé aucune entrée modifiée, supprimée ou réordonnée. Détecter une troncature ou une réécriture complète exige un point d'ancrage externe."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Change la langue de la fenêtre et de l'aide, indépendamment de celle des rapports.",
+          "input": "Choisissez English, Español ou Français.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "evidence": {
+          "meaning": "Fichiers et dossiers à analyser. Si un dossier d'affaire est renseigné et que la liste est vide, l'application utilise les chemins du registre.",
+          "input": "Ajoutez des fichiers ou des dossiers à la liste, ou renseignez un dossier d'affaire.",
+          "required": "yes",
+          "default": "",
+          "validation": "L'enregistrement avec RV HashInv exige toujours une liste explicite. Sans dossier d'affaire, une liste vide désactive Lancer l'analyse. Si le registre de l'affaire est vide, ajoutez au moins un élément. Un chemin inaccessible ou non pris en charge provoque une erreur à la collecte des entrées."
+        },
+        "add_files": {
+          "meaning": "Ajoute les fichiers sélectionnés à la liste des éléments.",
+          "input": "Sous Windows, choisissez un ou plusieurs fichiers dans le sélecteur.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "add_folder": {
+          "meaning": "Ajoute le dossier sélectionné à la liste des éléments.",
+          "input": "Sous Windows, choisissez un dossier dans le sélecteur.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "evidence_path": {
+          "meaning": "Permet de saisir ou de coller le chemin d'un fichier ou d'un dossier.",
+          "input": "Saisissez un chemin, puis appuyez sur Entrée ou cliquez sur Ajouter le chemin.",
+          "required": "no",
+          "default": "Vide",
+          "validation": ""
+        },
+        "add_path": {
+          "meaning": "Ajoute le chemin saisi à la liste des éléments.",
+          "input": "Cliquez après avoir saisi un chemin. Si le champ est vide, le bouton est sans effet.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "remove_input": {
+          "meaning": "Retire une entrée de la liste sans supprimer le fichier ni le dossier.",
+          "input": "Cliquez sur le x à côté de l'entrée.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "subfolders": {
+          "meaning": "Inclut les sous-dossiers lors de la collecte des fichiers dans un dossier d'entrée.",
+          "input": "Cochez la case pour inclure les sous-dossiers. Décochez-la pour vous limiter aux fichiers du premier niveau.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "case_dir": {
+          "meaning": "Fixe la sortie dans l'affaire. RV Hub peut fournir le dossier. Les fichiers dont le hachage a réussi sont comparés aux entrées correspondantes du registre si elles existent.",
+          "input": "Saisissez un chemin et quittez le champ pour l'appliquer, ou utilisez Parcourir sous Windows. Pour une nouvelle affaire, renseignez aussi Référence du dossier.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Une nouvelle affaire exige un identifiant. Une affaire existante est refusée si son journal ou son registre est invalide, ou si l'identifiant saisi diffère de celui enregistré."
+        },
+        "browse_case": {
+          "meaning": "Ouvre le sélecteur du dossier d'affaire.",
+          "input": "Sous Windows, sélectionnez un dossier.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "intake_hashinv": {
+          "meaning": "Lance RV HashInv en premier pour enregistrer les éléments dans l'affaire.",
+          "input": "Indiquez un dossier d'affaire et ajoutez des fichiers ou dossiers.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": "Des entrées explicites et un rv-hashinv utilisable sont requis. Un échec de cet enregistrement bloque l'analyse."
+        },
+        "hashes": {
+          "meaning": "Définit les empreintes à calculer pour chaque fichier. Dans une affaire, l'application peut ajouter ou remplacer un algorithme pour comparer les empreintes avec celles du registre.",
+          "input": "Sélectionnez un ou deux algorithmes. La case sha256 est cochée au démarrage.",
+          "required": "yes",
+          "default": "",
+          "validation": "La dernière case cochée ne peut pas être décochée. Lorsque deux cases sont cochées, les autres sont désactivées."
+        },
+        "md5": {
+          "meaning": "Calcule l'empreinte md5 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "sha1": {
+          "meaning": "Calcule l'empreinte sha1 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "sha256": {
+          "meaning": "Calcule l'empreinte sha256 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "sha512": {
+          "meaning": "Calcule l'empreinte sha512 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "sha3_256": {
+          "meaning": "Calcule l'empreinte sha3-256 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "blake3": {
+          "meaning": "Calcule l'empreinte blake3 de chaque fichier.",
+          "input": "Cochez ou décochez la case dans la limite d'un ou deux algorithmes.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "opt_map_ela": {
+          "meaning": "Montre les différences de recompression des images JPEG décodées.",
+          "input": "Cochez pour activer ou décochez pour ignorer.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "opt_map_noise": {
+          "meaning": "Montre le bruit résiduel et les niveaux de bruit des pixels décodés.",
+          "input": "Cochez pour activer ou décochez pour ignorer.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "opt_map_ghosts": {
+          "meaning": "Compare les recompressions JPEG de qualité 50, 60, 70, 80 et 90 sur les JPEG décodés de 24 MP au maximum.",
+          "input": "Cochez pour activer ou décochez pour ignorer.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "opt_copy_move": {
+          "meaning": "Recherche des zones similaires dans l'image décodée.",
+          "input": "Cochez pour activer ou décochez pour ignorer.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "opt_ela_quality": {
+          "meaning": "Règle la qualité de recompression JPEG pour ELA uniquement.",
+          "input": "75, 85, 90, 95, 100",
+          "required": "no",
+          "default": "95",
+          "validation": ""
+        },
+        "opt_max_pixels": {
+          "meaning": "Ignore l'analyse des pixels au-delà de cette taille. La structure et les métadonnées restent analysables.",
+          "input": "25, 50, 100, 120 Mpx",
+          "required": "no",
+          "default": "100 Mpx",
+          "validation": ""
+        },
+        "opt_timeout": {
+          "meaning": "Limite la durée du processus par image. Un dépassement produit PARSER_FAILED.",
+          "input": "60, 120, 300, 600, 1800 s",
+          "required": "no",
+          "default": "120 s",
+          "validation": ""
+        },
+        "opt_memory": {
+          "meaning": "Fixe la limite de mémoire du processus de traitement des images.",
+          "input": "1024, 2048, 4096, 8192, 16384 MB",
+          "required": "no",
+          "default": "2048 MB",
+          "validation": ""
+        },
+        "opt_reports_all": {
+          "meaning": "Demande des rapports pour chaque élément traité.",
+          "input": "Sélectionnez cette option.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "opt_reports_flagged": {
+          "meaning": "Omet les rapports individuels de statut ok. Les statistiques incluent ces éléments.",
+          "input": "Sélectionnez cette option.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "opt_references": {
+          "meaning": "Compare les images analysées aux références dont la lecture et l'analyse ont réussi. La propriété doit être applicable à cet élément et identique dans toutes les références analysées.",
+          "input": "Séparez les chemins par ; et appuyez sur Entrée. Utilisez des originaux connus du même appareil.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Chaque chemin ajouté doit désigner un fichier."
+        },
+        "opt_references_add": {
+          "meaning": "Ajoute les références saisies à la liste.",
+          "input": "Cliquez après avoir saisi les chemins.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "browse_reference": {
+          "meaning": "Sélectionne les images de référence sous Windows.",
+          "input": "jpg, jpeg, png, webp, heic, heif",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "remove_reference": {
+          "meaning": "Retire une référence de la liste uniquement.",
+          "input": "Cliquez sur x à côté de la référence.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "opt_fp_db": {
+          "meaning": "Ajoute des empreintes à la base intégrée pour cette analyse.",
+          "input": "Saisissez le chemin du fichier JSON des empreintes et quittez le champ.",
+          "required": "no",
+          "default": "Vide",
+          "validation": "Un fichier introuvable bloque le lancement."
+        },
+        "browse_fp": {
+          "meaning": "Sélectionne la base supplémentaire d'empreintes sous Windows.",
+          "input": "Sélectionnez un fichier JSON.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "report_lang": {
+          "meaning": "Détermine les langues des statistiques, des analyses techniques et des synthèses. La fiche de chaîne de conservation suit la juridiction.",
+          "input": "Choisissez English, Español, Français ou Les trois (EN + ES + FR).",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "out_dir": {
+          "meaning": "Indique où écrire les journaux et les rapports. Si un dossier d'affaire est renseigné, l'application remplit et verrouille ce champ.",
+          "input": "Sans affaire, saisissez ou sélectionnez un dossier accessible en écriture. La valeur initiale est rakvor-out.",
+          "required": "yes",
+          "default": "",
+          "validation": "Sans dossier d'affaire, un chemin vide désactive Lancer l'analyse. L'exécution échoue si le dossier n'est pas accessible en écriture."
+        },
+        "browse_out": {
+          "meaning": "Ouvre le sélecteur du dossier de sortie pour une exécution hors affaire.",
+          "input": "Sous Windows, sélectionnez un dossier. Le bouton est masqué lorsqu'un dossier d'affaire est renseigné.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "examiner": {
+          "meaning": "Identifie l'expert dans le journal d'audit et les rapports.",
+          "input": "Saisissez un nom. Si le champ est vide, l'application reprend le nom d'utilisateur du système.",
+          "required": "no",
+          "default": "Nom d'utilisateur du système",
+          "validation": ""
+        },
+        "case_id": {
+          "meaning": "Ajoute la référence de l'affaire aux rapports. Pour une nouvelle affaire, elle est enregistrée dans case.json.",
+          "input": "Saisissez un identifiant pour créer une affaire. Une affaire existante fournit son identifiant enregistré et refuse un identifiant différent.",
+          "required": "no",
+          "default": "Vide (nécessaire uniquement pour créer une affaire)",
+          "validation": "Une nouvelle affaire est refusée sans identifiant. Une affaire existante est refusée si l'identifiant saisi diffère de celui enregistré."
+        },
+        "jurisdiction": {
+          "meaning": "Sélectionne la fiche de chaîne de conservation. Pour la Colombie, elle est produite en espagnol et en anglais. Pour la France, elle est produite en français et en anglais. Une affaire existante utilise sa juridiction enregistrée.",
+          "input": "Choisissez Colombie (Fiscalía) ou France (scellé).",
+          "required": "no",
+          "default": "Colombie (Fiscalía)",
+          "validation": ""
+        },
+        "tsa": {
+          "meaning": "Demande un horodatage RFC 3161 de la dernière empreinte de la chaîne d'audit après les rapports par élément et avant le rapport statistique.",
+          "input": "Cochez la case pour demander l'horodatage. Décochez-la pour omettre la requête. La désactivation évite uniquement les demandes d'horodatage. Définissez RV_NO_UPDATE_CHECK=1 avant le lancement pour éviter la recherche de mises à jour.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "tsa_url": {
+          "meaning": "Indique l'adresse à laquelle envoyer la requête d'horodatage. En cas d'échec de la requête, l'horodatage reste en attente et l'exécution peut se poursuivre.",
+          "input": "Saisissez l'adresse HTTP ou HTTPS d'une autorité d'horodatage. Une adresse vide ou un schéma non pris en charge laisse l'horodatage en attente. Le champ est modifiable si l'horodatage est activé.",
+          "required": "no",
+          "default": "http://timestamp.digicert.com",
+          "validation": ""
+        },
+        "sign_cert": {
+          "meaning": "Désigne le fichier PKCS#12 à utiliser pour signer les PDF générés.",
+          "input": "Saisissez le chemin du fichier ou utilisez Parcourir sous Windows. L'application refuse un chemin qui ne mène pas à un fichier.",
+          "required": "no",
+          "default": "Vide (PDF non signés)",
+          "validation": ""
+        },
+        "browse_cert": {
+          "meaning": "Ouvre le sélecteur du fichier de signature PKCS#12.",
+          "input": "Sous Windows, sélectionnez un fichier .p12 ou .pfx.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "sign_pass": {
+          "meaning": "Permet d'ouvrir le fichier PKCS#12. Le mot de passe reste en mémoire et ne figure jamais dans les journaux.",
+          "input": "Saisissez le mot de passe du fichier s'il en a un. L'exécution échoue si le fichier ne peut pas être ouvert.",
+          "required": "no",
+          "default": "Vide",
+          "validation": ""
+        },
+        "start": {
+          "meaning": "Lance l'analyse. La liste des éléments et les paramètres de l'exécution sont verrouillés pendant le traitement.",
+          "input": "Cliquez après avoir renseigné un dossier d'affaire ou ajouté au moins un élément et renseigné un dossier de sortie. D'autres contrôles ont lieu après le clic.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "cancel": {
+          "meaning": "Pendant l'enregistrement, demande un arrêt sans analyse. Ensuite, la demande est contrôlée entre les fichiers et les blocs de hachage. L'analyse en cours se termine avant l'arrêt. Les rapports partiels dépendent du succès de l'écriture.",
+          "input": "Cliquez pendant l'exécution.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "evidence_ids": {
+          "meaning": "Affiche, pour chaque fichier rattaché à l'affaire, son identifiant d'élément et le résultat de la comparaison avec le registre : vérifié, non concordant ou absent du registre de l'affaire.",
+          "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque les résultats de l'affaire sont disponibles.",
+          "required": "no",
+          "default": "Dépliée",
+          "validation": ""
+        },
+        "open_report": {
+          "meaning": "Ouvre le rapport statistique HTML dans la langue de rapport sélectionnée (en anglais si les trois sont sélectionnées).",
+          "input": "Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "open_logs": {
+          "meaning": "Ouvre le dossier des journaux de l'exécution.",
+          "input": "Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "open_hash_report": {
+          "meaning": "Ouvre les statistiques d'enregistrement ou leur dossier si le HTML manque.",
+          "input": "Cliquez si le dossier du rapport d'enregistrement est disponible.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "review": {
+          "meaning": "Ouvre la visionneuse pour cette ligne.",
+          "input": "Cliquez sur une ligne disponible dans la visionneuse.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "warnings": {
+          "meaning": "Liste les avertissements de l'exécution, notamment l'échec éventuel de la requête d'horodatage.",
+          "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents.",
+          "required": "no",
+          "default": "Repliée",
+          "validation": ""
+        }
+      }
+    },
+    "viewer": {
+      "title": "Visionneuse d'images",
+      "purpose": "Comparez l'aperçu enregistré aux cartes sans rouvrir l'élément de preuve.",
+      "steps": [
+        "Sélectionnez un élément et une carte disponible. Consultez les indicateurs si des empreintes sont enregistrées.",
+        "Choisissez une vue. Zoomez avec la molette et faites glisser pour déplacer. Les cartes sont adaptées à l'aperçu.",
+        "Consultez les constats avec la structure et les métadonnées."
+      ],
+      "outputs": [
+        "Un changement de carte, d'élément ou de mode avec une carte sélectionnée consigne ui_map_viewed dans review.jsonl à côté de audit.jsonl. En cas d'échec de l'écriture, l'événement est mis en attente pour la prochaine exécution."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Change la langue de la fenêtre et de l'aide, indépendamment de celle des rapports.",
+          "input": "Choisissez English, Español ou Français.",
+          "required": "no",
+          "default": "English",
+          "validation": ""
+        },
+        "back": {
+          "meaning": "Revient au tableau des résultats.",
+          "input": "Cliquez pour fermer la visionneuse.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "item": {
+          "meaning": "Change d'image et réinitialise carte, zoom, déplacement et filtre.",
+          "input": "Choisissez un nom de fichier.",
+          "required": "no",
+          "default": "Ligne sélectionnée",
+          "validation": ""
+        },
+        "overlay": {
+          "meaning": "Change de carte en conservant la zone visible.",
+          "input": "Choisissez une carte produite pour cet élément.",
+          "required": "no",
+          "default": "Première carte disponible",
+          "validation": "Désactivé sans carte."
+        },
+        "mode_side_by_side": {
+          "meaning": "Affiche aperçu et carte côte à côte.",
+          "input": "Sélectionnez cette option.",
+          "required": "no",
+          "default": "Cochée",
+          "validation": ""
+        },
+        "mode_blend": {
+          "meaning": "Superpose la carte à l'aperçu.",
+          "input": "Sélectionnez cette option.",
+          "required": "no",
+          "default": "Décochée",
+          "validation": ""
+        },
+        "opacity": {
+          "meaning": "Règle la visibilité de la carte en superposition.",
+          "input": "Faites glisser de 0 à 1.",
+          "required": "no",
+          "default": "0.50",
+          "validation": ""
+        },
+        "zoom_out": {
+          "meaning": "Réduit le zoom jusqu'à 50 %.",
+          "input": "Cliquez une fois par cran.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "zoom_in": {
+          "meaning": "Augmente le zoom jusqu'à 1600 %.",
+          "input": "Cliquez une fois par cran.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "fit": {
+          "meaning": "Rétablit le zoom à 100 % et recentre la vue.",
+          "input": "Cliquez après un zoom ou un déplacement.",
+          "required": "button",
+          "default": "",
+          "validation": ""
+        },
+        "item_findings": {
+          "meaning": "Présente les observations et leurs limites.",
+          "input": "Cliquez sur le titre pour développer ou réduire.",
+          "required": "no",
+          "default": "Développé",
+          "validation": ""
+        },
+        "structure_tree": {
+          "meaning": "Affiche les éléments, positions et longueurs disponibles.",
+          "input": "Cliquez sur le titre pour développer ou réduire.",
+          "required": "no",
+          "default": "Réduit",
+          "validation": ""
+        },
+        "metadata_table": {
+          "meaning": "Affiche les balises disponibles et les problèmes de lecture.",
+          "input": "Cliquez sur le titre pour développer ou réduire.",
+          "required": "no",
+          "default": "Développé",
+          "validation": ""
+        },
+        "metadata_filter": {
+          "meaning": "Filtre les lignes de métadonnées sans distinction de casse.",
+          "input": "Saisissez une partie du groupe, de la balise ou de la valeur après chargement des métadonnées.",
+          "required": "no",
+          "default": "Vide",
+          "validation": ""
+        }
+      }
+    }
   }
 }
