@@ -607,7 +607,7 @@ impl HashInvApp {
                                 "ela" => self.help.field_tip(r, "main", "opt_map_ela"),
                                 "noise" => self.help.field_tip(r, "main", "opt_map_noise"),
                                 "ghosts" => self.help.field_tip(r, "main", "opt_map_ghosts"),
-                                _ => unreachable!(),
+                                _ => r, // a map kind added later still draws, without its help
                             };
                             if r.changed() {
                                 let mut maps = o.maps.clone();

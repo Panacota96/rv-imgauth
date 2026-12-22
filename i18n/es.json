@@ -692,6 +692,7 @@
       "guide": "Guía completa (español)",
       "guide_file": "quick-guide.es.md",
       "guide_open": "Abrir la guía",
+      "guide_launch_failed": "No se pudo iniciar el visor de la guía.",
       "guide_missing": "No se encuentra junto a este programa (copia portátil o compilación de desarrollo): vea docs/quick-guide.es.md en el zip de la versión o en el repositorio.",
       "escape": "La tecla Escape también cierra este panel."
     },
