@@ -425,7 +425,10 @@ impl HashInvApp {
                     .collect()
             });
             for p in dropped {
-                self.state.add_input(p);
+                if !self.state.add_input(p) {
+                    self.notice = Some(self.state.tr("drop_ignored_running"));
+                    break;
+                }
             }
             let mut remove = None;
             egui::ScrollArea::vertical()
@@ -2061,6 +2064,43 @@ mod tests {
         assert!(!matches!(app.state.phase, Phase::Failed(_)));
         assert_eq!(app.state.viewer.run_id, "completed");
         assert_eq!(app.state.warnings.len(), 1);
+    }
+
+    #[test]
+    fn regression_window_drop_idle_and_running() {
+        #[derive(Debug)]
+        struct DropFile(PathBuf);
+        impl egui::DroppedFile for DropFile {
+            fn path(&self) -> &std::path::Path {
+                &self.0
+            }
+
+            fn bytes(&self) -> Result<Vec<u8>, String> {
+                unreachable!("evidence drops use only the path")
+            }
+        }
+
+        for lang in ["en", "es", "fr"] {
+            let mut app = HashInvApp::new();
+            app.state.ui_lang = lang.into();
+            let ctx = egui::Context::default();
+            let drop_file = |app: &mut HashInvApp, path: &str| {
+                let raw = egui::RawInput {
+                    dropped_files: vec![std::sync::Arc::new(DropFile(path.into()))],
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(raw, |ui| app.draw(ui));
+                out.textures_delta.clear();
+            };
+            drop_file(&mut app, "idle.jpg");
+            assert_eq!(app.state.inputs, [PathBuf::from("idle.jpg")]);
+            app.state.phase = crate::state::Phase::Running;
+            drop_file(&mut app, "running.jpg");
+            assert_eq!(app.state.inputs, [PathBuf::from("idle.jpg")]);
+            let message = app.state.tr("drop_ignored_running");
+            assert_ne!(message, "drop_ignored_running");
+            assert_eq!(app.notice.as_ref(), Some(&message));
+        }
     }
 
     fn launch(args: &[&str]) -> HashInvApp {

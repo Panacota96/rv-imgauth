@@ -257,11 +257,16 @@ impl GuiState {
         Ok(())
     }
 
-    pub fn add_input(&mut self, p: PathBuf) {
+    /// Returns false only when a running review blocks input changes.
+    pub fn add_input(&mut self, p: PathBuf) -> bool {
+        if self.is_running() {
+            return false;
+        }
         if !self.inputs.contains(&p) {
             self.note("ui_input_added", json!({"path": p.display().to_string()}));
             self.inputs.push(p);
         }
+        true
     }
 
     pub fn add_typed_path(&mut self) {
@@ -888,6 +893,7 @@ impl GuiState {
     /// `review_error` for the status line.
     pub fn audit_map_view(&mut self) -> bool {
         let Some((action, details)) = self.map_view_event() else {
+            self.viewer.last_viewed = None;
             return false;
         };
         let v = &self.viewer;
@@ -1166,7 +1172,7 @@ pub struct Viewer {
     pub meta_filter: String,
     /// Run whose results are shown (named in `ui_map_viewed`).
     pub run_id: String,
-    /// Last (item index, map, mode) written as `ui_map_viewed`, so one view is audited once.
+    /// Current (item index, map, mode) already audited, cleared when no map is shown.
     pub last_viewed: Option<(u64, String, ViewMode)>,
 }
 
@@ -2439,6 +2445,45 @@ mod tests {
         assert!(v.meta_filter.is_empty(), "filter belongs to the item");
         assert_eq!(ViewMode::Blend.key(), "blend");
         assert_eq!(ViewMode::SideBySide.key(), "side_by_side");
+    }
+
+    #[test]
+    fn regression_inputs_frozen_during_run() {
+        let mut s = GuiState::default();
+        s.add_input("first.jpg".into());
+        s.phase = Phase::Running;
+        s.add_input("second.jpg".into());
+        assert_eq!(s.inputs, [PathBuf::from("first.jpg")]);
+        assert_eq!(s.ui_actions.len(), 1);
+    }
+
+    #[test]
+    fn regression_mapless_item_breaks_view_sequence() {
+        let mut s = GuiState {
+            viewer: Viewer::from_results(&synthetic_results(), Path::new("R")),
+            ..Default::default()
+        };
+        s.viewer.open_item(0);
+        assert!(s.audit_map_view());
+        s.viewer.select_item(1);
+        assert!(!s.audit_map_view());
+        s.viewer.select_item(0);
+        assert!(s.audit_map_view(), "returning to A is a new view");
+        assert_eq!(s.ui_actions.len(), 2);
+    }
+
+    #[test]
+    fn regression_repeated_frames_record_one_view() {
+        let mut s = GuiState {
+            viewer: Viewer::from_results(&synthetic_results(), Path::new("R")),
+            ..Default::default()
+        };
+        s.viewer.open_item(0);
+        for _ in 0..5 {
+            s.audit_map_view();
+        }
+        assert_eq!(s.ui_actions.len(), 1);
+        assert_eq!(s.ui_actions[0].0, "ui_map_viewed");
     }
 
     #[test]

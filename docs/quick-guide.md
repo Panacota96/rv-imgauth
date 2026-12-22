@@ -144,7 +144,7 @@ Inspect image structure, metadata and compression signals. Use the findings to g
 | **Signing certificate (.p12/.pfx)** | Signs PDFs using a PKCS#12 file with an RSA private key. | Optional (default: Empty (unsigned PDFs)) | Enter the file path or use Browse on Windows. The app rejects a path that does not point to a file. | The run fails before image analysis if the file cannot be opened, the key is not RSA or the password is wrong. |
 | **Browse…** | Opens the picker for a PKCS#12 signing file. | Button | On Windows, select a .p12 or .pfx file with an RSA private key. | - |
 | **Certificate password** | Unlocks the PKCS#12 file. The password stays in memory and is never logged. | Optional (default: Empty) | Enter the file's password if it has one. | An incorrect password stops the run before image analysis. |
-| **Start review** | Start review takes a snapshot of the evidence list and settings. The controls are disabled during the run. Files dropped on the window still join the list. The current run ignores those additions. | Button | Click once there is a case folder or both an evidence entry and a nonblank output folder. Further validation takes place after clicking. | - |
+| **Start review** | Start review takes a snapshot of the evidence list and settings. The controls are disabled during the run. The window ignores file drops during the run and displays a notice. The evidence list stays unchanged. | Button | Click once there is a case folder or both an evidence entry and a nonblank output folder. Further validation takes place after clicking. | - |
 | **Cancel** | During intake, requests a stop without analysis. Otherwise checked between files and hashing chunks. Current image analysis finishes first. Partial reports depend on successful output. | Button | Click while the run is in progress. | - |
 | **Evidence IDs** | Shows, for each file linked to the case, its evidence ID and the result of the comparison with the registry: verified, mismatch or not in the case registry. | Optional (default: Expanded) | Click the heading to expand or collapse it when case results are available. | - |
 | **Open report** | Opens the HTML statistics report in the selected report language (English when All three is selected). | Button | Click when a completed or cancelled run shows its results. | - |
@@ -189,7 +189,7 @@ Compare the saved preview with analysis maps without reopening the evidence. Bri
 
 What it writes and shows:
 
-- The review log is not a complete navigation history. While the viewer stays open, it records ui_map_viewed in review.jsonl beside audit.jsonl only when the item, map or mode differs from the last recorded view. An item without a map records nothing and leaves that view unchanged. Returning to the same map on the same item in the same mode then adds no entry. If writing fails, the event is queued for the next run's audit log.
+- The viewer records ui_map_viewed in review.jsonl beside audit.jsonl when a map appears or the item, map or mode changes. Repeated frames of the same view add no entries. An item without maps records nothing. Returning from it to the same map in the same mode records a new view. If writing fails, the event is queued for the next run's audit log.
 
 The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.
 <!-- help:end -->
