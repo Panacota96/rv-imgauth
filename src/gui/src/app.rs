@@ -250,7 +250,11 @@ impl HashInvApp {
             self.rx = None;
             self.started = None;
             // Files can be dropped again: the refusal no longer applies.
-            if self.notice.as_deref() == Some(&self.state.tr("drop_ignored_running")) {
+            if self.notice.as_ref().is_some_and(|n| {
+                ["en", "es", "fr"]
+                    .iter()
+                    .any(|l| *n == rv_imgauth_core::i18n::catalog(l).ui("drop_ignored_running"))
+            }) {
                 self.notice = None;
             }
         }
@@ -2104,6 +2108,13 @@ mod tests {
             let message = app.state.tr("drop_ignored_running");
             assert_ne!(message, "drop_ignored_running");
             assert_eq!(app.notice.as_ref(), Some(&message));
+            // The refusal disappears with the run, also when the language changed meanwhile.
+            app.state.ui_lang = if lang == "en" { "fr" } else { "en" }.into();
+            let (tx, rx) = channel();
+            app.rx = Some(rx);
+            tx.send(Msg::Done(Err("stopped".into()))).unwrap();
+            app.drain();
+            assert_eq!(app.notice, None);
         }
     }
 

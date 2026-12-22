@@ -151,7 +151,7 @@ Inspect image structure, metadata and compression signals. Use the findings to g
 | **Open log folder** | Opens the run's log folder. | Button | Click when a completed or cancelled run shows its results. | - |
 | **Open hash report** | Opens the intake statistics or their folder if the HTML file is absent. | Button | Click when the intake report folder is available. | - |
 | **View image** | Opens the image viewer for this row. | Button | Click on a row with a viewer item. | - |
-| **Warnings** | Lists run warnings, including failed ImgAuth timestamp requests. Check the intake timestamp in the RV HashInv report. | Optional (default: Collapsed) | Click the heading to expand or collapse it when warnings are present. | - |
+| **Warnings** | Lists run warnings, including failed ImgAuth timestamp requests. Check the intake timestamp in the RV HashInv report. | Optional (default: Expanded) | Click the heading to collapse or expand the list when warnings are present. | - |
 
 What it writes and shows:
 

@@ -61,7 +61,8 @@ pub(crate) fn collect_with_skips(
                 } else if !entry.file_type().is_dir() {
                     let path = entry.path();
                     let kind = if entry.file_type().is_symlink() {
-                        link_kind(path)?
+                        // A link that cannot be inspected is still recorded; it never stops the scan.
+                        link_kind(path).unwrap_or("other")
                     } else {
                         "other"
                     };

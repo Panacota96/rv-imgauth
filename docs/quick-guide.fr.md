@@ -158,7 +158,7 @@ Examinez la structure, les métadonnées et les indices de compression. Utilisez
 | **Ouvrir le dossier des journaux** | Ouvre le dossier des journaux de l'exécution. | Bouton | Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés. | - |
 | **Ouvrir le rapport d'empreintes** | Ouvre les statistiques d'enregistrement ou leur dossier si le HTML manque. | Bouton | Cliquez si le dossier du rapport d'enregistrement est disponible. | - |
 | **Voir l'image** | Ouvre la visionneuse pour cette ligne. | Bouton | Cliquez sur une ligne disponible dans la visionneuse. | - |
-| **Avertissements** | Liste les avertissements, dont les échecs d'horodatage d'ImgAuth. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv. | Facultatif (par défaut : Repliée) | Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents. | - |
+| **Avertissements** | Liste les avertissements, dont les échecs d'horodatage d'ImgAuth. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv. | Facultatif (par défaut : Dépliée) | Cliquez sur le titre pour replier ou déplier la liste lorsque des avertissements sont présents. | - |
 
 Ce qu'il écrit et affiche:
 

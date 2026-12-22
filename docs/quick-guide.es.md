@@ -156,7 +156,7 @@ Examine la estructura, los metadatos y los indicios de compresión. Use los hall
 | **Abrir carpeta de logs** | Abre la carpeta de registros de la ejecución. | Botón | Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada. | - |
 | **Abrir informe de hashes** | Abre las estadísticas de registro o su carpeta si falta el HTML. | Botón | Pulse cuando esté disponible la carpeta del informe de registro. | - |
 | **Ver imagen** | Abre el visor de imágenes de esta fila. | Botón | Pulse en una fila con un elemento disponible en el visor. | - |
-| **Advertencias** | Enumera las advertencias, incluidos los fallos de sellado de ImgAuth. Compruebe el sello del registro en el informe de RV HashInv. | Opcional (por defecto: Plegada) | Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias. | - |
+| **Advertencias** | Enumera las advertencias, incluidos los fallos de sellado de ImgAuth. Compruebe el sello del registro en el informe de RV HashInv. | Opcional (por defecto: Desplegada) | Haga clic en el encabezado para plegar o desplegar la lista cuando haya advertencias. | - |
 
 Qué escribe y muestra:
 

@@ -1079,9 +1079,9 @@
         },
         "warnings": {
           "meaning": "Lists run warnings, including failed ImgAuth timestamp requests. Check the intake timestamp in the RV HashInv report.",
-          "input": "Click the heading to expand or collapse it when warnings are present.",
+          "input": "Click the heading to collapse or expand the list when warnings are present.",
           "required": "no",
-          "default": "Collapsed",
+          "default": "Expanded",
           "validation": ""
         }
       }

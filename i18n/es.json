@@ -1079,9 +1079,9 @@
         },
         "warnings": {
           "meaning": "Enumera las advertencias, incluidos los fallos de sellado de ImgAuth. Compruebe el sello del registro en el informe de RV HashInv.",
-          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias.",
+          "input": "Haga clic en el encabezado para plegar o desplegar la lista cuando haya advertencias.",
           "required": "no",
-          "default": "Plegada",
+          "default": "Desplegada",
           "validation": ""
         }
       }

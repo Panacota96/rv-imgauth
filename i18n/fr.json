@@ -1079,9 +1079,9 @@
         },
         "warnings": {
           "meaning": "Liste les avertissements, dont les échecs d'horodatage d'ImgAuth. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv.",
-          "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents.",
+          "input": "Cliquez sur le titre pour replier ou déplier la liste lorsque des avertissements sont présents.",
           "required": "no",
-          "default": "Repliée",
+          "default": "Dépliée",
           "validation": ""
         }
       }
