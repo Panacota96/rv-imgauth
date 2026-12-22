@@ -705,7 +705,7 @@
         "Sans affaire, <OUT>/logs/<RUN-ID>/ contient audit.jsonl, audit.log, hashes.csv et environment.json. <OUT>/reports/<RUN-ID>/ contient statistics.json et statistics.<LANG>.html et statistics.<LANG>.pdf. Chaque élément retenu pour les rapports a un sous-dossier items/<INDEX>-<FILENAME>/ contenant technical.json, summary.json, custody.json et les fichiers .<LANG>.html et .<LANG>.pdf correspondants. Les statistiques, les analyses techniques et les synthèses utilisent les langues de rapport sélectionnées. Les fiches de chaîne de conservation utilisent les langues de la juridiction.",
         "Pour les images analysées, les dossiers individuels peuvent contenir structure.json, metadata.json et, pour les pixels décodés, maps/original.png et les cartes applicables : ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl consigne les empreintes de environment.json, hashes.csv, des rapports individuels et statistiques générés et des sorties JSON et PNG des images dont le hachage a réussi. La copie lisible audit.log n'est pas vérifiée.",
         "Avec une affaire, ces fichiers sont écrits dans logs/ et reports/ sous <CASE>/runs/rv-imgauth/<RUN-ID>/. L'exécution ajoute run_started et run_finished à case-log.jsonl. La création d'une affaire écrit case.json. Seul RV HashInv écrit evidence/registry.json et evidence/registry.csv lors de l'enregistrement. À l'ouverture d'une affaire, l'application vérifie case-log.jsonl et evidence/registry.json. Utilisez verify-case pour vérifier les exécutions précédentes inscrites au journal de l'affaire. Cette commande vérifie audit.jsonl, les liens avec l'affaire, les horodatages et les sorties enregistrés, ainsi que review.jsonl s'il existe. Aucune des deux vérifications ne couvre evidence/registry.csv.",
-        "Si l'horodatage RFC 3161 aboutit, timestamp-<SEQ>.tsr et timestamp-<SEQ>.json sont écrits dans le dossier des journaux. Le numéro de séquence est complété par des zéros pour atteindre au moins cinq chiffres. Si la requête échoue, l'application consigne l'horodatage comme étant en attente et affiche un avertissement.",
+        "Si l'horodatage RFC 3161 aboutit, timestamp-<SEQ>.tsr et timestamp-<SEQ>.json sont écrits dans le dossier des journaux. Le numéro de séquence est complété par des zéros pour atteindre au moins cinq chiffres. Si la demande d'ImgAuth échoue, l'application indique que l'horodatage est en attente et affiche un avertissement. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv.",
         "La fenêtre indique la progression, les temps de traitement, le nombre de fichiers et d'erreurs, les constats par gravité, les résultats par fichier, les identifiants des éléments de l'affaire s'ils sont disponibles, et les avertissements. Les actions liées à l'aide rejoignent les autres actions de l'interface dans le préambule du journal d'audit de la prochaine exécution.",
         "Lancez verify-log séparément. Un contrôle réussi indique que la vérification n'a trouvé aucune entrée modifiée, supprimée ou réordonnée. Détecter une troncature ou une réécriture complète exige un point d'ancrage externe."
       ],
@@ -785,7 +785,7 @@
           "input": "Indiquez un dossier d'affaire et ajoutez des fichiers ou dossiers.",
           "required": "no",
           "default": "Décochée",
-          "validation": "Des entrées explicites et un rv-hashinv utilisable sont requis. Un échec de cet enregistrement bloque l'analyse."
+          "validation": "Des entrées explicites et un rv-hashinv fonctionnel sont requis. Une annulation ou un code de sortie autre que 0 ou 3 bloque l'analyse. Avec 0 ou 3, l'analyse peut aboutir malgré des erreurs d'enregistrement. Vérifiez le rapport de RV HashInv et les identifiants des éléments de preuve."
         },
         "hashes": {
           "meaning": "Définit les empreintes à calculer pour chaque fichier. Dans une affaire, l'application peut ajouter ou remplacer un algorithme pour comparer les empreintes avec celles du registre.",
@@ -935,11 +935,11 @@
           "validation": ""
         },
         "opt_fp_db": {
-          "meaning": "Ajoute des empreintes à la base intégrée pour cette analyse.",
+          "meaning": "Sélectionne une base d'empreintes supplémentaire pour cette analyse.",
           "input": "Saisissez le chemin du fichier JSON des empreintes et quittez le champ.",
           "required": "no",
           "default": "Vide",
-          "validation": "Un fichier introuvable bloque le lancement."
+          "validation": "Un fichier absent bloque le lancement. ImgAuth ignore les bases illisibles ou invalides. Dans audit.jsonl, vérifiez que la source extra de fingerprint_dbs a le statut loaded."
         },
         "browse_fp": {
           "meaning": "Sélectionne la base supplémentaire d'empreintes sous Windows.",
@@ -991,7 +991,7 @@
           "validation": ""
         },
         "tsa": {
-          "meaning": "Demande un horodatage RFC 3161 de la dernière empreinte de la chaîne d'audit après les rapports par élément et avant le rapport statistique.",
+          "meaning": "ImgAuth demande un horodatage RFC 3161 de la dernière empreinte de la chaîne d'audit entre les rapports individuels et le rapport statistique. Si l'enregistrement est activé, RV HashInv envoie une demande distincte avant l'analyse.",
           "input": "Cochez la case pour demander l'horodatage. Décochez-la pour omettre la requête. La désactivation évite uniquement les demandes d'horodatage. Définissez RV_NO_UPDATE_CHECK=1 avant le lancement pour éviter la recherche de mises à jour.",
           "required": "no",
           "default": "Cochée",
@@ -1075,7 +1075,7 @@
           "validation": ""
         },
         "warnings": {
-          "meaning": "Liste les avertissements de l'exécution, notamment l'échec éventuel de la requête d'horodatage.",
+          "meaning": "Liste les avertissements, dont les échecs d'horodatage d'ImgAuth. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv.",
           "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents.",
           "required": "no",
           "default": "Repliée",

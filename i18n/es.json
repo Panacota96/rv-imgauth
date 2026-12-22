@@ -705,7 +705,7 @@
         "Sin un caso, <OUT>/logs/<RUN-ID>/ contiene audit.jsonl, audit.log, hashes.csv y environment.json. <OUT>/reports/<RUN-ID>/ contiene statistics.json y statistics.<LANG>.html y statistics.<LANG>.pdf. Cada elemento seleccionado para informes tiene una subcarpeta items/<INDEX>-<FILENAME>/ con technical.json, summary.json, custody.json y los archivos .<LANG>.html y .<LANG>.pdf correspondientes. Las estadísticas, las revisiones técnicas y los resúmenes usan los idiomas seleccionados para los informes. Los formularios de custodia usan los idiomas de la jurisdicción.",
         "Para imágenes interpretadas, las carpetas individuales pueden contener structure.json, metadata.json y, con píxeles decodificados, maps/original.png y los mapas aplicables: ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl registra las huellas de environment.json, hashes.csv, los informes individuales y estadísticos generados y las salidas JSON y PNG de imagen cuya huella se pudo calcular. La copia legible audit.log no se verifica.",
         "Con un caso, estos archivos se guardan en logs/ y reports/ dentro de <CASE>/runs/rv-imgauth/<RUN-ID>/. La ejecución añade run_started y run_finished a case-log.jsonl. Al crear un caso se escribe case.json. Solo RV HashInv escribe evidence/registry.json y evidence/registry.csv durante el registro. Al abrir un caso se comprueban case-log.jsonl y evidence/registry.json. Use verify-case para comprobar las ejecuciones anteriores que figuran en el registro del caso. Comprueba audit.jsonl, los vínculos con el caso, los sellos de tiempo y las salidas registrados, y review.jsonl si existe. Ninguna de las dos comprobaciones incluye evidence/registry.csv.",
-        "Si el sellado de tiempo RFC 3161 se realiza correctamente, se escriben timestamp-<SEQ>.tsr y timestamp-<SEQ>.json en la carpeta de logs. El número de secuencia se rellena con ceros hasta tener al menos cinco dígitos. Si la solicitud falla, la aplicación registra el sello como pendiente y muestra una advertencia.",
+        "Si el sellado de tiempo RFC 3161 se realiza correctamente, se escriben timestamp-<SEQ>.tsr y timestamp-<SEQ>.json en la carpeta de logs. El número de secuencia se rellena con ceros hasta tener al menos cinco dígitos. Si falla la solicitud de ImgAuth, la aplicación marca el sello como pendiente y muestra una advertencia. Consulte el informe de RV HashInv para comprobar el sello del registro.",
         "La ventana muestra el progreso, los tiempos, los recuentos de archivos y errores, los hallazgos por gravedad, los resultados por archivo, los ID de evidencia del caso cuando están disponibles y las advertencias. Las acciones de ayuda se guardan con las demás acciones de la interfaz en el preámbulo de auditoría de la siguiente ejecución.",
         "Ejecute verify-log por separado. Una comprobación correcta no detectó entradas modificadas, eliminadas o reordenadas. Detectar un truncamiento o una reescritura completa requiere un anclaje externo."
       ],
@@ -785,7 +785,7 @@
           "input": "Indique una carpeta de caso y agregue archivos o carpetas.",
           "required": "no",
           "default": "Desmarcada",
-          "validation": "Requiere entradas explícitas y un rv-hashinv utilizable. Si falla el registro, se detiene el análisis."
+          "validation": "Requiere entradas explícitas y un rv-hashinv operativo. La cancelación o un código de salida distinto de 0 o 3 detiene el análisis. Con 0 o 3, el análisis puede terminar aunque haya errores de registro. Revise el informe de RV HashInv y los ID de evidencia."
         },
         "hashes": {
           "meaning": "Define las huellas que se calculan para cada archivo. En un caso se puede agregar o sustituir un algoritmo para cotejar las huellas con el registro.",
@@ -935,11 +935,11 @@
           "validation": ""
         },
         "opt_fp_db": {
-          "meaning": "Añade huellas a la base integrada para este análisis.",
+          "meaning": "Selecciona una base de huellas adicional para este análisis.",
           "input": "Escriba una ruta de JSON de huellas y salga del campo.",
           "required": "no",
           "default": "Vacío",
-          "validation": "Si falta el archivo se bloquea la ejecución."
+          "validation": "Si falta el archivo, la ejecución no se inicia. ImgAuth omite las bases ilegibles o no válidas. En audit.jsonl, compruebe que la fuente extra de fingerprint_dbs tenga el estado loaded."
         },
         "browse_fp": {
           "meaning": "Selecciona la base de huellas adicional en Windows.",
@@ -991,7 +991,7 @@
           "validation": ""
         },
         "tsa": {
-          "meaning": "Solicita un sello de tiempo RFC 3161 para la última huella de la cadena de auditoría después de los informes de cada elemento y antes del informe de estadísticas.",
+          "meaning": "ImgAuth solicita un sello RFC 3161 para la última huella de la cadena de auditoría entre los informes individuales y el estadístico. Si activa el registro, RV HashInv envía otra solicitud antes del análisis.",
           "input": "Marque la casilla para solicitar el sello o desmárquela para omitir la solicitud. Desactivar solo evita solicitudes de sellado. Defina RV_NO_UPDATE_CHECK=1 antes de iniciar para evitar la consulta de actualizaciones.",
           "required": "no",
           "default": "Marcada",
@@ -1075,7 +1075,7 @@
           "validation": ""
         },
         "warnings": {
-          "meaning": "Enumera las advertencias de la ejecución, incluida una solicitud de sello de tiempo fallida.",
+          "meaning": "Enumera las advertencias, incluidos los fallos de sellado de ImgAuth. Compruebe el sello del registro en el informe de RV HashInv.",
           "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias.",
           "required": "no",
           "default": "Plegada",

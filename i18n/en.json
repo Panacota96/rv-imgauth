@@ -705,7 +705,7 @@
         "Without a case, <OUT>/logs/<RUN-ID>/ holds audit.jsonl, audit.log, hashes.csv and environment.json. <OUT>/reports/<RUN-ID>/ holds statistics.json and statistics.<LANG>.html and statistics.<LANG>.pdf. Each item selected for reporting has an items/<INDEX>-<FILENAME>/ subfolder with technical.json, summary.json, custody.json and the corresponding .<LANG>.html and .<LANG>.pdf files. Statistics, technical reviews and summaries use the selected report languages. Custody forms use the jurisdiction's languages.",
         "For parsed images, item folders can contain structure.json, metadata.json and, for decoded pixels, maps/original.png and applicable maps: ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl records hashes of environment.json, hashes.csv, generated item and statistics reports and successfully hashed image JSON and PNG outputs. The human-readable copy audit.log is not verified.",
         "With a case, those files go into logs/ and reports/ under <CASE>/runs/rv-imgauth/<RUN-ID>/. The run appends run_started and run_finished to case-log.jsonl. Creating a case writes case.json. Only RV HashInv writes evidence/registry.json and evidence/registry.csv during intake. Opening a case checks case-log.jsonl and evidence/registry.json. Use verify-case to check earlier runs listed in the case log. It checks audit.jsonl, links to the case, recorded timestamps and outputs, and review.jsonl when present. Neither check covers evidence/registry.csv.",
-        "If the RFC 3161 timestamp succeeds, timestamp-<SEQ>.tsr and timestamp-<SEQ>.json are written in the log folder. The sequence number is padded to at least five digits. If the request fails, the app records the timestamp as pending and shows a warning.",
+        "If the RFC 3161 timestamp succeeds, timestamp-<SEQ>.tsr and timestamp-<SEQ>.json are written in the log folder. The sequence number is padded to at least five digits. If the ImgAuth request fails, the app marks it pending and shows a warning. Check the RV HashInv report for the intake timestamp.",
         "The window shows progress, timing, file and error counts, findings by severity, the results per file, case evidence IDs when available, and warnings. Help actions join the GUI actions queued for the next run's audit preamble.",
         "Run verify-log separately. A successful check found no edited, deleted or reordered entry. Detecting truncation or a full rewrite requires an outside anchor."
       ],
@@ -785,7 +785,7 @@
           "input": "Set a case folder and add files or folders.",
           "required": "no",
           "default": "Unticked",
-          "validation": "Requires explicit inputs and a usable rv-hashinv. Intake failure stops analysis."
+          "validation": "Requires explicit inputs and a working rv-hashinv. Cancellation or an exit code other than 0 or 3 stops analysis. With 0 or 3, analysis can finish despite registration errors. Check the intake report and evidence IDs."
         },
         "hashes": {
           "meaning": "Sets the hashes to compute per file. A case run may add or substitute an algorithm to compare with registered hashes.",
@@ -935,11 +935,11 @@
           "validation": ""
         },
         "opt_fp_db": {
-          "meaning": "Adds fingerprints to the bundled database for this analysis.",
+          "meaning": "Selects an extra fingerprint database for this analysis.",
           "input": "Enter a fingerprint JSON path and leave the field.",
           "required": "no",
           "default": "Empty",
-          "validation": "A missing file blocks the run."
+          "validation": "A missing file blocks startup. ImgAuth skips unreadable or invalid databases. In audit.jsonl, check that the extra source in fingerprint_dbs has status loaded."
         },
         "browse_fp": {
           "meaning": "Selects the extra fingerprint database on Windows.",
@@ -991,7 +991,7 @@
           "validation": ""
         },
         "tsa": {
-          "meaning": "Requests an RFC 3161 timestamp for the audit chain head after the per-item reports, before the statistics report.",
+          "meaning": "ImgAuth requests an RFC 3161 timestamp for the audit chain head between item and statistics reports. With intake enabled, RV HashInv sends a separate request before analysis.",
           "input": "Tick to request a timestamp. Clear to skip the request. Turning it off skips timestamp requests only. Set RV_NO_UPDATE_CHECK=1 before launch to skip the update check.",
           "required": "no",
           "default": "Ticked",
@@ -1075,7 +1075,7 @@
           "validation": ""
         },
         "warnings": {
-          "meaning": "Lists warnings from the run, including a failed timestamp request.",
+          "meaning": "Lists run warnings, including failed ImgAuth timestamp requests. Check the intake timestamp in the RV HashInv report.",
           "input": "Click the heading to expand or collapse it when warnings are present.",
           "required": "no",
           "default": "Collapsed",
