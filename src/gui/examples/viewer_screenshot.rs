@@ -1,6 +1,6 @@
 //! Renders the image viewer headless (no display, no GPU) to a PNG, for the documentation:
 //!
-//!     cargo run -p rv-imgauth-gui --example viewer_screenshot -- docs/img/viewer.png [side|blend] [en|es|fr]
+//!     cargo run -p rv-imgauth-gui --example viewer_screenshot -- docs/img/viewer.png [side|blend|help] [en|es|fr]
 //!
 //! It analyses `examples/sample/evidence/pix-copy-move.jpg` in process, opens the viewer on the copy-move
 //! map, runs a few egui frames and rasterises egui's tessellated meshes on the CPU (textured triangles,
@@ -153,8 +153,18 @@ fn ensure_original(summary: &mut rv_imgauth_core::RunSummary) {
 fn main() {
     let mut args = std::env::args().skip(1);
     let target = PathBuf::from(args.next().unwrap_or_else(|| "viewer.png".into()));
-    let blend = args.next().is_some_and(|a| a == "blend");
+    let mode = args.next().unwrap_or_default();
+    let blend = mode == "blend";
     let ui_lang = args.next().unwrap_or_else(|| "en".into());
+    if mode == "help" {
+        let mut app = HashInvApp::from_state(GuiState {
+            ui_lang,
+            ..Default::default()
+        });
+        app.open_help();
+        render(app, target);
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let evidence = root.join("examples/sample/evidence/pix-copy-move.jpg");
     let out = std::env::temp_dir().join(format!("rv-gui-screenshot-{}", std::process::id()));
@@ -185,8 +195,12 @@ fn main() {
         s.viewer.set_opacity(0.6);
     }
     s.set_ui_lang(&ui_lang);
-    let mut app = HashInvApp::from_state(s);
+    let app = HashInvApp::from_state(s);
 
+    render(app, target);
+    let _ = std::fs::remove_dir_all(&out);
+}
+fn render(mut app: HashInvApp, target: PathBuf) {
     let ctx = egui::Context::default();
     let mut textures: HashMap<TextureId, Tex> = HashMap::new();
     let mut last = None;
@@ -262,5 +276,4 @@ fn main() {
         target.display(),
         prims.len()
     );
-    let _ = std::fs::remove_dir_all(&out);
 }

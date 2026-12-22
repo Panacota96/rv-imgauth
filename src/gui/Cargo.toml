@@ -33,3 +33,6 @@ rfd.workspace = true
 # Icon + version details in the Windows .exe (build.rs; does nothing on other platforms).
 [build-dependencies]
 winresource = "0.1"
+
+[dev-dependencies]
+tempfile.workspace = true

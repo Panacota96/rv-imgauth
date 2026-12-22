@@ -6,6 +6,20 @@ machines without a graphics driver (software rendering).
 
 ![Image viewer: original and copy-move overlay side by side, findings, structure and metadata panels](img/viewer.png)
 
+## How to use
+
+Use the top bar to open help for the current screen. Switch screens inside help without changing the form. Hover over a control for its meaning. An asterisk marks required fields.
+
+The next run can record these queued actions: `ui_help_opened`, `ui_help_screen_selected`, `ui_help_guide_opened`, `ui_help_closed`.
+
+```mermaid
+flowchart TD
+    A["How to use"] --> B["Image review / Image viewer"]
+    B --> C["Steps / Fields and buttons / What it writes and shows"]
+    B --> D["Open the guide"]
+    B --> E["Close / Escape"]
+```
+
 ## Workflow
 
 ```mermaid
@@ -19,7 +33,7 @@ flowchart TD
     E -->|Cancel| F["Partial reports + run_cancelled"]
     E -->|done| G["Results table · Open report · Open log folder"]
     G -->|View image| V["Image viewer<br/>original | overlay · findings · structure · metadata"]
-    V -->|each map shown| R[("review.jsonl<br/>ui_map_viewed")]
+    V -->|different from last recorded view| R[("review.jsonl<br/>ui_map_viewed")]
     V -->|Back to results| G
 ```
 
@@ -33,7 +47,7 @@ flowchart TD
 | **4. Reports** | Report language (English, Español, Français or all three), output folder (locked to the case folder when one is set), examiner, case ID. |
 | **5. Trust** | *Custody form* (Colombia / France), *Trusted timestamp* (on by default), signing certificate and its password (memory only, never logged). |
 | **Interface language** | Top-right selector; independent of the report language. |
-| **Start review / Cancel** | During a run the settings are locked and the button becomes *Cancel*. |
+| **Start review / Cancel** | Start review takes a snapshot of the evidence list and settings. The controls are disabled during the run. Files dropped on the window still join the list. The current run ignores those additions. The button changes to *Cancel*. |
 | **Progress** | Bar by bytes, files done / total, elapsed time and estimated time remaining; the current file. During an intake: *Intake (RV HashInv): n/N files*. |
 | **Result** | Counts by severity, **Open report**, **Open log folder**, **Open hash report** (after an intake), and the **Results** table: file, status (ok / attention / problem), number of findings with the highest severity, number of maps, evidence id in a case, and **View image**. |
 
@@ -85,9 +99,7 @@ decoded; the image is larger than *Largest image*; or the file is not an image a
 
 ### The review log
 
-Viewing is part of the record. Each time a map is shown for an (item, map, view mode) that has not been shown
-before, the GUI appends a **`ui_map_viewed`** entry to the reviewed run's **`review.jsonl`**, next to its
-`audit.jsonl`:
+The review log is not a complete navigation history. While the viewer stays open, it records `ui_map_viewed` in `review.jsonl` beside `audit.jsonl` only when the item, map or mode differs from the last recorded view. An item without a map records nothing and leaves that view unchanged. Returning to the same map on the same item in the same mode then adds no entry.
 
 ```json
 {"seq": 1, "at_utc": "…", "actor": "…", "action": "ui_map_viewed", "run_id": "20261028T…",
