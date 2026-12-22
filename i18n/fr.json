@@ -692,6 +692,7 @@
       "guide": "Guide complet (français)",
       "guide_file": "quick-guide.fr.md",
       "guide_open": "Ouvrir le guide",
+      "guide_launch_failed": "Impossible de lancer le lecteur du guide.",
       "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
       "escape": "La touche Échap ferme aussi ce panneau."
     },
