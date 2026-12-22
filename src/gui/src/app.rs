@@ -249,6 +249,10 @@ impl HashInvApp {
         if finished {
             self.rx = None;
             self.started = None;
+            // Files can be dropped again: the refusal no longer applies.
+            if self.notice.as_deref() == Some(&self.state.tr("drop_ignored_running")) {
+                self.notice = None;
+            }
         }
     }
 

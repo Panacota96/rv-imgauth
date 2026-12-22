@@ -58,8 +58,7 @@ pub(crate) fn collect_with_skips(
                     entry.map_err(|e| format!("cannot read folder {}: {}", p.display(), e))?;
                 if entry.file_type().is_file() {
                     files.insert(entry.into_path());
-                } else if entry.depth() > 0 && !entry.file_type().is_dir() {
-                    // Depth 0 is the folder the user selected: it is read even when it is a link itself.
+                } else if !entry.file_type().is_dir() {
                     let path = entry.path();
                     let kind = if entry.file_type().is_symlink() {
                         link_kind(path)?
@@ -204,7 +203,7 @@ mod tests {
     }
 
     #[test]
-    fn a_selected_folder_that_is_a_link_is_still_read() {
+    fn a_selected_folder_that_is_a_link_is_refused_not_skipped() {
         let d = tempfile::tempdir().unwrap();
         let real = d.path().join("real");
         let link = d.path().join("link");
@@ -222,13 +221,8 @@ mod tests {
         );
         #[cfg(unix)]
         std::os::unix::fs::symlink(&real, &link).unwrap();
-        let mut skips = 0;
-        let items = collect_with_skips(&[link], None, true, |_, _| {
-            skips += 1;
-            Ok(())
-        })
-        .unwrap();
-        assert_eq!((items.len(), skips), (1, 0));
+        let error = collect(&[link], None, true).unwrap_err();
+        assert!(error.contains("neither a file nor a folder"), "{error}");
     }
 
     #[test]
