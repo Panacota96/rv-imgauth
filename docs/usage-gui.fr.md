@@ -35,7 +35,7 @@ flowchart TD
     E -->|Annuler| F["Rapports partiels + run_cancelled"]
     E -->|terminé| G["Tableau des résultats · Ouvrir le rapport · Ouvrir le dossier des journaux"]
     G -->|Voir l'image| V["Visionneuse d'images<br/>original | superposition · constats · structure · métadonnées"]
-    V -->|chaque carte affichée| R[("review.jsonl<br/>ui_map_viewed")]
+    V -->|vue différente de la dernière enregistrée| R[("review.jsonl<br/>ui_map_viewed")]
     V -->|Retour aux résultats| G
 ```
 
@@ -49,7 +49,7 @@ flowchart TD
 | **4. Rapports** | Langue des rapports (English, Español, Français ou les trois), dossier de sortie (verrouillé sur le dossier de l'affaire s'il y en a un), expert, référence du dossier. |
 | **5. Confiance** | *Fiche de possession* (Colombie / France), *Horodatage de confiance* (activé par défaut), certificat de signature et son mot de passe (en mémoire seulement, jamais journalisé). |
 | **Langue de l'interface** | Sélecteur en haut à droite ; indépendant de la langue des rapports. |
-| **Lancer l'analyse / Annuler** | Pendant une exécution, les réglages sont verrouillés et le bouton devient *Annuler*. |
+| **Lancer l'analyse / Annuler** | Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Les fichiers déposés sur la fenêtre s'ajoutent à la liste. L'exécution en cours ignore ces ajouts. Le bouton devient *Annuler*. |
 | **Progression** | Barre selon les octets, fichiers traités / total, temps écoulé et temps restant estimé ; le fichier en cours. Pendant une entrée : *Entrée (RV HashInv) : n/N fichiers*. |
 | **Résultat** | Nombre par gravité, **Ouvrir le rapport**, **Ouvrir le dossier des journaux**, **Ouvrir le rapport d'empreintes** (après une entrée) et le tableau **Résultats** : fichier, état (ok / attention / problème), nombre de constatations avec la gravité la plus élevée, nombre de cartes, identifiant de l'élément dans une affaire, et **Voir l'image**. |
 
@@ -104,9 +104,7 @@ n'ont pas pu être décodés ; l'image dépasse *Plus grande image* ; ou le fich
 
 ### Le journal de revue
 
-La consultation fait partie du registre. Chaque fois qu'une carte est affichée pour un (élément, carte, mode
-d'affichage) qui n'avait pas encore été affiché, la GUI ajoute une entrée **`ui_map_viewed`** au **`review.jsonl`** de
-l'exécution examinée, à côté de son `audit.jsonl` :
+Le journal de revue ne retrace pas toute la navigation. Tant que la visionneuse reste ouverte, elle consigne `ui_map_viewed` dans `review.jsonl` à côté du fichier `audit.jsonl` uniquement si l'élément, la carte ou le mode diffère de la dernière vue enregistrée. Un élément sans carte ne crée aucune entrée et ne change pas cette référence. Revenir ensuite à la même carte du même élément dans le même mode ne crée aucune entrée.
 
 ```json
 {"seq": 1, "at_utc": "…", "actor": "…", "action": "ui_map_viewed", "run_id": "20261028T…",

@@ -704,7 +704,7 @@
       "outputs": [
         "Sin un caso, <OUT>/logs/<RUN-ID>/ contiene audit.jsonl, audit.log, hashes.csv y environment.json. <OUT>/reports/<RUN-ID>/ contiene statistics.json y statistics.<LANG>.html y statistics.<LANG>.pdf. Cada elemento seleccionado para informes tiene una subcarpeta items/<INDEX>-<FILENAME>/ con technical.json, summary.json, custody.json y los archivos .<LANG>.html y .<LANG>.pdf correspondientes. Las estadísticas, las revisiones técnicas y los resúmenes usan los idiomas seleccionados para los informes. Los formularios de custodia usan los idiomas de la jurisdicción.",
         "Para imágenes interpretadas, las carpetas individuales pueden contener structure.json, metadata.json y, con píxeles decodificados, maps/original.png y los mapas aplicables: ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl registra las huellas de environment.json, hashes.csv, los informes individuales y estadísticos generados y las salidas JSON y PNG de imagen cuya huella se pudo calcular. La copia legible audit.log no se verifica.",
-        "Con un caso, estos archivos se guardan en logs/ y reports/ dentro de <CASE>/runs/rv-imgauth/<RUN-ID>/. La ejecución añade run_started y run_finished a case-log.jsonl. Al crear un caso se escribe case.json. Solo RV HashInv escribe evidence/registry.json y evidence/registry.csv durante el registro.",
+        "Con un caso, estos archivos se guardan en logs/ y reports/ dentro de <CASE>/runs/rv-imgauth/<RUN-ID>/. La ejecución añade run_started y run_finished a case-log.jsonl. Al crear un caso se escribe case.json. Solo RV HashInv escribe evidence/registry.json y evidence/registry.csv durante el registro. Al abrir un caso se comprueban case-log.jsonl y evidence/registry.json. Use verify-case para comprobar las ejecuciones anteriores que figuran en el registro del caso. Comprueba audit.jsonl, los vínculos con el caso, los sellos de tiempo y las salidas registrados, y review.jsonl si existe. Ninguna de las dos comprobaciones incluye evidence/registry.csv.",
         "Si el sellado de tiempo RFC 3161 se realiza correctamente, se escriben timestamp-<SEQ>.tsr y timestamp-<SEQ>.json en la carpeta de logs. El número de secuencia se rellena con ceros hasta tener al menos cinco dígitos. Si la solicitud falla, la aplicación registra el sello como pendiente y muestra una advertencia.",
         "La ventana muestra el progreso, los tiempos, los recuentos de archivos y errores, los hallazgos por gravedad, los resultados por archivo, los ID de evidencia del caso cuando están disponibles y las advertencias. Las acciones de ayuda se guardan con las demás acciones de la interfaz en el preámbulo de auditoría de la siguiente ejecución.",
         "Ejecute verify-log por separado. Una comprobación correcta no detectó entradas modificadas, eliminadas o reordenadas. Detectar un truncamiento o una reescritura completa requiere un anclaje externo."
@@ -771,7 +771,7 @@
           "input": "Escriba una ruta y salga del campo para aplicarla, o use Examinar en Windows. Para un caso nuevo indique también el ID del caso.",
           "required": "no",
           "default": "Vacío",
-          "validation": "Un caso nuevo requiere un ID. Se rechaza un caso existente si su registro de auditoría o su registro de evidencias no son válidos, o si el ID indicado no coincide."
+          "validation": "Un caso nuevo requiere un ID. Al abrir un caso existente se comprueban case-log.jsonl y evidence/registry.json. Se omiten evidence/registry.csv y los registros de ejecuciones anteriores. Si falla la comprobación o el ID no coincide, la ejecución se detiene."
         },
         "browse_case": {
           "meaning": "Abre el selector de carpeta del caso.",
@@ -1005,28 +1005,28 @@
           "validation": ""
         },
         "sign_cert": {
-          "meaning": "Indica qué archivo PKCS#12 se usa para firmar los PDF generados.",
+          "meaning": "Firma los PDF con un archivo PKCS#12 que contiene una clave privada RSA.",
           "input": "Escriba la ruta al archivo o use Examinar en Windows. La aplicación rechaza una ruta que no apunta a un archivo.",
           "required": "no",
           "default": "Vacío (PDF sin firma)",
-          "validation": ""
+          "validation": "La ejecución falla antes del análisis de imágenes si no se puede abrir el archivo, la clave no es RSA o la contraseña es incorrecta."
         },
         "browse_cert": {
           "meaning": "Abre el selector del archivo de firma PKCS#12.",
-          "input": "En Windows, seleccione un archivo .p12 o .pfx.",
+          "input": "En Windows, seleccione un archivo .p12 o .pfx con una clave privada RSA.",
           "required": "button",
           "default": "",
           "validation": ""
         },
         "sign_pass": {
           "meaning": "Permite abrir el archivo PKCS#12. La contraseña se mantiene en memoria y nunca se registra.",
-          "input": "Introduzca la contraseña del archivo si tiene una. La ejecución falla si el archivo no se puede abrir.",
+          "input": "Introduzca la contraseña del archivo si la tiene.",
           "required": "no",
           "default": "Vacío",
-          "validation": ""
+          "validation": "Una contraseña incorrecta detiene la ejecución antes del análisis de imágenes."
         },
         "start": {
-          "meaning": "Inicia el análisis. Durante la ejecución se bloquean las entradas de evidencia y los ajustes de la ejecución.",
+          "meaning": "Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Los archivos que se sueltan en la ventana se añaden a la lista. La ejecución en curso ignora esas incorporaciones.",
           "input": "Haga clic cuando haya indicado una carpeta de caso o haya agregado al menos una entrada de evidencia y escrito una carpeta de salida. Al pulsar se hacen otras validaciones.",
           "required": "button",
           "default": "",
@@ -1092,7 +1092,7 @@
         "Lea los hallazgos junto con la estructura y los metadatos."
       ],
       "outputs": [
-        "Al cambiar de mapa, elemento o modo con un mapa seleccionado se registra ui_map_viewed en review.jsonl junto a audit.jsonl. Si falla la escritura, el evento queda pendiente para la siguiente ejecución."
+        "El registro de revisión no es un historial completo de navegación. Mientras el visor siga abierto, solo se registra ui_map_viewed en review.jsonl junto a audit.jsonl si el elemento, el mapa o el modo difieren de la última vista registrada. Un elemento sin mapa no genera ninguna entrada ni cambia esa referencia. Si vuelve al mismo mapa del mismo elemento en el mismo modo, no se añade otra entrada. Si falla la escritura, el evento queda pendiente para el registro de auditoría de la siguiente ejecución."
       ],
       "field": {
         "ui_lang": {

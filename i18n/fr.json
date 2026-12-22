@@ -704,7 +704,7 @@
       "outputs": [
         "Sans affaire, <OUT>/logs/<RUN-ID>/ contient audit.jsonl, audit.log, hashes.csv et environment.json. <OUT>/reports/<RUN-ID>/ contient statistics.json et statistics.<LANG>.html et statistics.<LANG>.pdf. Chaque élément retenu pour les rapports a un sous-dossier items/<INDEX>-<FILENAME>/ contenant technical.json, summary.json, custody.json et les fichiers .<LANG>.html et .<LANG>.pdf correspondants. Les statistiques, les analyses techniques et les synthèses utilisent les langues de rapport sélectionnées. Les fiches de chaîne de conservation utilisent les langues de la juridiction.",
         "Pour les images analysées, les dossiers individuels peuvent contenir structure.json, metadata.json et, pour les pixels décodés, maps/original.png et les cartes applicables : ela.png, noise.png, noise-sigma.png, ghost-qNN.png, copymove.png, thumbnail-diff.png. audit.jsonl consigne les empreintes de environment.json, hashes.csv, des rapports individuels et statistiques générés et des sorties JSON et PNG des images dont le hachage a réussi. La copie lisible audit.log n'est pas vérifiée.",
-        "Avec une affaire, ces fichiers sont écrits dans logs/ et reports/ sous <CASE>/runs/rv-imgauth/<RUN-ID>/. L'exécution ajoute run_started et run_finished à case-log.jsonl. La création d'une affaire écrit case.json. Seul RV HashInv écrit evidence/registry.json et evidence/registry.csv lors de l'enregistrement.",
+        "Avec une affaire, ces fichiers sont écrits dans logs/ et reports/ sous <CASE>/runs/rv-imgauth/<RUN-ID>/. L'exécution ajoute run_started et run_finished à case-log.jsonl. La création d'une affaire écrit case.json. Seul RV HashInv écrit evidence/registry.json et evidence/registry.csv lors de l'enregistrement. À l'ouverture d'une affaire, l'application vérifie case-log.jsonl et evidence/registry.json. Utilisez verify-case pour vérifier les exécutions précédentes inscrites au journal de l'affaire. Cette commande vérifie audit.jsonl, les liens avec l'affaire, les horodatages et les sorties enregistrés, ainsi que review.jsonl s'il existe. Aucune des deux vérifications ne couvre evidence/registry.csv.",
         "Si l'horodatage RFC 3161 aboutit, timestamp-<SEQ>.tsr et timestamp-<SEQ>.json sont écrits dans le dossier des journaux. Le numéro de séquence est complété par des zéros pour atteindre au moins cinq chiffres. Si la requête échoue, l'application consigne l'horodatage comme étant en attente et affiche un avertissement.",
         "La fenêtre indique la progression, les temps de traitement, le nombre de fichiers et d'erreurs, les constats par gravité, les résultats par fichier, les identifiants des éléments de l'affaire s'ils sont disponibles, et les avertissements. Les actions liées à l'aide rejoignent les autres actions de l'interface dans le préambule du journal d'audit de la prochaine exécution.",
         "Lancez verify-log séparément. Un contrôle réussi indique que la vérification n'a trouvé aucune entrée modifiée, supprimée ou réordonnée. Détecter une troncature ou une réécriture complète exige un point d'ancrage externe."
@@ -771,7 +771,7 @@
           "input": "Saisissez un chemin et quittez le champ pour l'appliquer, ou utilisez Parcourir sous Windows. Pour une nouvelle affaire, renseignez aussi Référence du dossier.",
           "required": "no",
           "default": "Vide",
-          "validation": "Une nouvelle affaire exige un identifiant. Une affaire existante est refusée si son journal ou son registre est invalide, ou si l'identifiant saisi diffère de celui enregistré."
+          "validation": "Une nouvelle affaire exige un identifiant. À l'ouverture d'une affaire existante, l'application vérifie case-log.jsonl et evidence/registry.json. Elle ignore evidence/registry.csv et les journaux des exécutions précédentes. L'exécution s'arrête si la vérification échoue ou si l'identifiant ne correspond pas."
         },
         "browse_case": {
           "meaning": "Ouvre le sélecteur du dossier d'affaire.",
@@ -1005,28 +1005,28 @@
           "validation": ""
         },
         "sign_cert": {
-          "meaning": "Désigne le fichier PKCS#12 à utiliser pour signer les PDF générés.",
+          "meaning": "Signe les PDF avec un fichier PKCS#12 contenant une clé privée RSA.",
           "input": "Saisissez le chemin du fichier ou utilisez Parcourir sous Windows. L'application refuse un chemin qui ne mène pas à un fichier.",
           "required": "no",
           "default": "Vide (PDF non signés)",
-          "validation": ""
+          "validation": "L'exécution échoue avant l'analyse des images si le fichier ne peut pas être ouvert, si la clé n'est pas de type RSA ou si le mot de passe est incorrect."
         },
         "browse_cert": {
           "meaning": "Ouvre le sélecteur du fichier de signature PKCS#12.",
-          "input": "Sous Windows, sélectionnez un fichier .p12 ou .pfx.",
+          "input": "Sous Windows, sélectionnez un fichier .p12 ou .pfx contenant une clé privée RSA.",
           "required": "button",
           "default": "",
           "validation": ""
         },
         "sign_pass": {
           "meaning": "Permet d'ouvrir le fichier PKCS#12. Le mot de passe reste en mémoire et ne figure jamais dans les journaux.",
-          "input": "Saisissez le mot de passe du fichier s'il en a un. L'exécution échoue si le fichier ne peut pas être ouvert.",
+          "input": "Saisissez le mot de passe du fichier s'il en a un.",
           "required": "no",
           "default": "Vide",
-          "validation": ""
+          "validation": "Un mot de passe incorrect arrête l'exécution avant l'analyse des images."
         },
         "start": {
-          "meaning": "Lance l'analyse. La liste des éléments et les paramètres de l'exécution sont verrouillés pendant le traitement.",
+          "meaning": "Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Les fichiers déposés sur la fenêtre s'ajoutent à la liste. L'exécution en cours ignore ces ajouts.",
           "input": "Cliquez après avoir renseigné un dossier d'affaire ou ajouté au moins un élément et renseigné un dossier de sortie. D'autres contrôles ont lieu après le clic.",
           "required": "button",
           "default": "",
@@ -1092,7 +1092,7 @@
         "Consultez les constats avec la structure et les métadonnées."
       ],
       "outputs": [
-        "Un changement de carte, d'élément ou de mode avec une carte sélectionnée consigne ui_map_viewed dans review.jsonl à côté de audit.jsonl. En cas d'échec de l'écriture, l'événement est mis en attente pour la prochaine exécution."
+        "Le journal de revue ne retrace pas toute la navigation. Tant que la visionneuse reste ouverte, elle consigne ui_map_viewed dans review.jsonl à côté du fichier audit.jsonl uniquement si l'élément, la carte ou le mode diffère de la dernière vue enregistrée. Un élément sans carte ne crée aucune entrée et ne change pas cette référence. Revenir ensuite à la même carte du même élément dans le même mode ne crée aucune entrée. Si l'écriture échoue, l'événement est mis en attente pour le journal d'audit de la prochaine exécution."
       ],
       "field": {
         "ui_lang": {

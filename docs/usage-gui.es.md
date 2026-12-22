@@ -35,7 +35,7 @@ flowchart TD
     E -->|Cancelar| F["Informes parciales + run_cancelled"]
     E -->|terminado| G["Tabla de resultados · Abrir informe · Abrir carpeta de logs"]
     G -->|Ver imagen| V["Visor de imágenes<br/>original | superposición · hallazgos · estructura · metadatos"]
-    V -->|cada mapa mostrado| R[("review.jsonl<br/>ui_map_viewed")]
+    V -->|vista distinta de la última registrada| R[("review.jsonl<br/>ui_map_viewed")]
     V -->|Volver a resultados| G
 ```
 
@@ -49,7 +49,7 @@ flowchart TD
 | **4. Informes** | Idioma de los informes (English, Español, Français o los tres), carpeta de salida (bloqueada en la carpeta del caso cuando hay una), perito, ID del caso. |
 | **5. Confianza** | *Formato de custodia* (Colombia / Francia), *Sello de tiempo confiable* (activado por defecto), certificado de firma y su contraseña (solo en memoria, nunca se registra). |
 | **Idioma de la interfaz** | Selector arriba a la derecha; independiente del idioma de los informes. |
-| **Iniciar revisión / Cancelar** | Durante una ejecución los ajustes quedan bloqueados y el botón pasa a ser *Cancelar*. |
+| **Iniciar revisión / Cancelar** | Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Los archivos que se sueltan en la ventana se añaden a la lista. La ejecución en curso ignora esas incorporaciones. El botón pasa a ser *Cancelar*. |
 | **Progreso** | Barra por bytes, archivos hechos / total, tiempo transcurrido y tiempo restante estimado; el archivo actual. Durante una recepción: *Ingreso (RV HashInv): n/N archivos*. |
 | **Resultado** | Conteos por severidad, **Abrir informe**, **Abrir carpeta de logs**, **Abrir informe de hashes** (tras una recepción) y la tabla **Resultados**: archivo, estado (ok / atención / problema), número de hallazgos con la severidad más alta, número de mapas, ID de evidencia en un caso, y **Ver imagen**. |
 
@@ -104,9 +104,7 @@ pudieron decodificar; la imagen supera *Imagen más grande*; o el archivo no es 
 
 ### El registro de revisión
 
-La visualización forma parte del registro. Cada vez que se muestra un mapa para un (elemento, mapa, modo de vista)
-que no se había mostrado antes, la GUI agrega una entrada **`ui_map_viewed`** al **`review.jsonl`** de la ejecución
-revisada, junto a su `audit.jsonl`:
+El registro de revisión no es un historial completo de navegación. Mientras el visor siga abierto, solo se registra `ui_map_viewed` en `review.jsonl` junto a `audit.jsonl` si el elemento, el mapa o el modo difieren de la última vista registrada. Un elemento sin mapa no genera ninguna entrada ni cambia esa referencia. Si vuelve al mismo mapa del mismo elemento en el mismo modo, no se añade otra entrada.
 
 ```json
 {"seq": 1, "at_utc": "…", "actor": "…", "action": "ui_map_viewed", "run_id": "20261028T…",
