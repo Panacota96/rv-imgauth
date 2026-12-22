@@ -755,6 +755,13 @@ impl GuiState {
                     eta_ms: *eta_ms,
                 };
             }
+            Event::InputEntriesSkipped { count, examples } => {
+                let warning = i18n::catalog(&self.ui_lang)
+                    .label("input_entries_skipped")
+                    .replace("{count}", &count.to_string());
+                self.warnings
+                    .push(format!("{warning}\n{}", examples.join("\n")));
+            }
             Event::Error { path, message } => {
                 self.warnings
                     .push(format!("{}: {}", path.as_deref().unwrap_or("-"), message))

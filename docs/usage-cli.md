@@ -140,8 +140,9 @@ Options:
   -i, --input <PATH>
           File or folder to review. Repeat for several.
           
-          Folders are reviewed one level deep unless --recursive is given. Symbolic links are not
-          followed.
+          Folders are reviewed one level deep unless --recursive is given.
+          Links and junctions are never followed. Each skipped link or special file is logged
+          in audit.jsonl and counted in the warning and statistics report.
           Default: none (required unless --input-list, --case-dir or --evidence is given).
           Example: --input D:\evidence --input E:\phone-export\chat.txt
 

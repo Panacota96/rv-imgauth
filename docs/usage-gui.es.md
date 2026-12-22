@@ -22,6 +22,8 @@ flowchart TD
     B --> E["Cerrar / Escape"]
 ```
 
+Al explorar carpetas se omiten los enlaces simbólicos, las uniones y los archivos especiales. El aviso y el informe de estadísticas indican el total. La aplicación muestra hasta tres ejemplos y `audit.jsonl` registra cada entrada omitida. Si el proceso se detiene de forma inesperada, la ejecución se marca como fallida y su carpeta queda incompleta.
+
 ## Flujo de trabajo
 
 ```mermaid

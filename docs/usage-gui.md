@@ -20,6 +20,8 @@ flowchart TD
     B --> E["Close / Escape"]
 ```
 
+Folder scans skip symbolic links, junctions and special files. The warning and statistics report show the count. The app lists up to three examples and `audit.jsonl` records every skipped entry. If the worker stops unexpectedly, the app marks the run as failed. Its folder is incomplete.
+
 ## Workflow
 
 ```mermaid

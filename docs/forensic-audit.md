@@ -200,7 +200,10 @@ flowchart LR
 
 - Files are opened with read-only access; modification times are compared before and after hashing
   (`mtime_unchanged` in `item_hashed`).
-- Symbolic links are never followed (no escape outside the selected folders).
+- Folder scans never follow symbolic links or junctions. Each skipped entry produces an
+  `input_entry_skipped` audit record with `path` and `kind` (`symlink`, `junction` or `other`).
+  The `input_entries_skipped` progress event carries the count and up to three examples.
+  `statistics.json` records `totals.input_entries_skipped` separately from errors and findings.
 - The tool does not replace imaging tools or write blockers: run it on a verified copy.
 
 ## Mapping to ISO/IEC 27037:2012

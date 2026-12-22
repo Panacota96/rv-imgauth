@@ -11,6 +11,7 @@
     <div>{{ t.actor }}: {{ run.actor }}</div>
   </div>
 </header>
+{% if skip_warning %}<p class="note">{{ skip_warning }}</p>{% endif %}
 {% if run.cancelled %}<p class="note">{{ t.cancelled_note }}</p>{% endif %}
 
 <div class="kv">

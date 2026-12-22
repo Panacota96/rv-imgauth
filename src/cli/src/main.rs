@@ -439,8 +439,9 @@ enum ProgressMode {
 struct AnalyzeArgs {
     /// File or folder to review. Repeat for several.
     ///
-    /// Folders are reviewed one level deep unless --recursive is given. Symbolic links are not
-    /// followed.
+    /// Folders are reviewed one level deep unless --recursive is given.
+    /// Links and junctions are never followed. Each skipped link or special file is logged
+    /// in audit.jsonl and counted in the warning and statistics report.
     /// Default: none (required unless --input-list, --case-dir or --evidence is given).
     /// Example: --input D:\evidence --input E:\phone-export\chat.txt
     #[arg(
@@ -1053,6 +1054,16 @@ fn analyze(a: AnalyzeArgs) -> u8 {
     // A closed stdout (e.g. `| head`) must never abort a forensic run half-way: stop printing, keep working.
     let mut stdout_open = true;
     let mut sink = |e: &Event| {
+        if let Event::InputEntriesSkipped { count, .. } = e {
+            let warning = rv_imgauth_core::i18n::catalog(&cfg.langs[0])
+                .label("input_entries_skipped")
+                .replace("{count}", &count.to_string());
+            if let Some(b) = &bar {
+                b.suspend(|| eprintln!("{warning}"));
+            } else {
+                eprintln!("{warning}");
+            }
+        }
         if jsonl && stdout_open {
             let mut out = std::io::stdout().lock();
             stdout_open = writeln!(out, "{}", serde_json::to_string(e).unwrap_or_default())

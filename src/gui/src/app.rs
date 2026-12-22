@@ -210,7 +210,18 @@ impl HashInvApp {
     fn drain(&mut self) {
         let Some(rx) = &self.rx else { return };
         let mut finished = false;
-        while let Ok(m) = rx.try_recv() {
+        loop {
+            let m = match rx.try_recv() {
+                Ok(m) => m,
+                Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    if !finished {
+                        self.state.fail(self.state.tr("worker_interrupted"));
+                        finished = true;
+                    }
+                    break;
+                }
+            };
             match m {
                 Msg::Event(e) => {
                     if let Event::Timestamp { status, reason, .. } = &e
@@ -1905,6 +1916,7 @@ impl HashInvApp {
                 self.state.tr("warnings"),
                 self.state.warnings.len()
             ))
+            .default_open(true)
             .show(ui, |ui| {
                 for w in &self.state.warnings {
                     ui.label(w);
@@ -1968,8 +1980,8 @@ impl HashInvApp {
             self.themed = true;
         }
         self.drain();
-        if self.state.is_running() {
-            // Keep the elapsed timer moving even when no event arrives (large files).
+        if self.rx.is_some() {
+            // Keep polling through RunFinished until Done or disconnect.
             ui.ctx().request_repaint_after(Duration::from_millis(200));
         }
         egui::CentralPanel::default().show(ui, |ui| {
@@ -2004,6 +2016,52 @@ impl HashInvApp {
 mod tests {
     use super::*;
     use crate::launch::parse_launch_args;
+
+    #[test]
+    fn silent_disconnect_drains_then_fails() {
+        let mut app = HashInvApp::new();
+        app.state.start();
+        app.started = Some(Instant::now());
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        app.drain();
+        assert!(app.state.is_running());
+        tx.send(Msg::Event(Event::ItemStarted {
+            index: 1,
+            path: "queued".into(),
+            size: 1,
+        }))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert_eq!(app.state.current_item, "queued");
+        assert!(matches!(app.state.phase, Phase::Failed(_)));
+        assert!(app.rx.is_none() && app.started.is_none());
+    }
+
+    #[test]
+    fn done_before_disconnect_keeps_results() {
+        let mut app = HashInvApp::new();
+        app.state.start();
+        let (tx, rx) = channel();
+        app.rx = Some(rx);
+        tx.send(Msg::Event(Event::InputEntriesSkipped {
+            count: 5,
+            examples: vec!["one".into(), "two".into(), "three".into()],
+        }))
+        .unwrap();
+        tx.send(Msg::Done(Ok(RunSummary {
+            run_id: "completed".into(),
+            ..Default::default()
+        })))
+        .unwrap();
+        drop(tx);
+        app.drain();
+        assert!(app.rx.is_none());
+        assert!(!matches!(app.state.phase, Phase::Failed(_)));
+        assert_eq!(app.state.viewer.run_id, "completed");
+        assert_eq!(app.state.warnings.len(), 1);
+    }
 
     fn launch(args: &[&str]) -> HashInvApp {
         HashInvApp::from_launch(parse_launch_args(args.iter().map(std::ffi::OsString::from)))

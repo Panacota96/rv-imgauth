@@ -194,6 +194,7 @@ pub struct AuditRef {
 }
 
 pub struct RunTotals {
+    pub input_entries_skipped: u64,
     pub items: u64,
     pub bytes: u64,
     pub errors: u64,
@@ -388,6 +389,15 @@ pub fn statistics_context(
                    "link": format!("items/{}/technical.{}.html", it.folder(), lang)})
         })
         .collect();
+    if totals.input_entries_skipped > 0 {
+        m.insert(
+            "skip_warning".into(),
+            json!(
+                c.label("input_entries_skipped")
+                    .replace("{count}", &totals.input_entries_skipped.to_string())
+            ),
+        );
+    }
     m.insert("totals".into(), json!({"items": totals.items, "bytes": totals.bytes, "errors": totals.errors, "throughput_text": throughput(totals.bytes, run.elapsed_ms)}));
     m.insert("severity_rows".into(), json!(severity_rows));
     m.insert("code_rows".into(), json!(code_rows));
@@ -547,7 +557,7 @@ pub fn statistics_json(
         "schema": SCHEMA_STATISTICS,
         "tool": {"name": run.tool_name, "version": run.tool_version},
         "run": run_json(run),
-        "totals": {"items": totals.items, "bytes": totals.bytes, "errors": totals.errors},
+        "totals": {"input_entries_skipped": totals.input_entries_skipped, "items": totals.items, "bytes": totals.bytes, "errors": totals.errors},
         "findings_by_severity": sev, "findings_by_code": codes, "items_by_status": status, "items_by_type": types,
         "duplicate_groups": duplicate_groups(items).into_iter().map(|(h, idx)| json!({"hash": h, "items": idx.iter().map(|&i| items[i].index).collect::<Vec<_>>()})).collect::<Vec<_>>(),
         "case": run.case.as_ref().map(|c| c.to_json()),
@@ -676,6 +686,9 @@ pub fn statistics_pdf(ctx: &Value, run: &RunInfo) -> Result<Vec<u8>, String> {
         "title_statistics",
         format!("{}: {}", t("run_id"), s(ctx, "run.run_id")),
     );
+    if let Some(warning) = ctx.get("skip_warning").and_then(Value::as_str) {
+        b.push(Block::Note(warning.to_owned()));
+    }
     if ctx["run"]["cancelled"].as_bool() == Some(true) {
         b.push(Block::Note(t("cancelled_note")));
     }

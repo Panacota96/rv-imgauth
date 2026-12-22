@@ -10,7 +10,7 @@ use crate::audit::AuditLog;
 use crate::case::{self, Case, CaseRole, Comparison, Registration, Writer};
 use crate::events::{Event, eta_ms};
 use crate::hash::{HashAlgo, hash_bytes, hash_reader, validate_selection};
-use crate::input::collect;
+use crate::input::collect_with_skips;
 use crate::report::{self, AuditRef, CaseInfo, CaseTally, ItemResult, RunInfo, RunTotals};
 use crate::time::{utc_compact, utc_from, utc_now};
 use serde_json::{Value, json};
@@ -436,7 +436,34 @@ fn pipeline(
         }
     };
 
-    let items = match collect(&cfg.inputs, cfg.input_list.as_deref(), cfg.recursive) {
+    let mut input_entries_skipped = 0u64;
+    let mut examples = Vec::new();
+    let scan = collect_with_skips(
+        &cfg.inputs,
+        cfg.input_list.as_deref(),
+        cfg.recursive,
+        |path, kind| {
+            let path = path.display().to_string();
+            log.record(
+                "input_entry_skipped",
+                None,
+                json!({"path":path,"kind":kind}),
+            )
+            .map_err(io)?;
+            input_entries_skipped += 1;
+            if examples.len() < 3 {
+                examples.push(path);
+            }
+            Ok(())
+        },
+    );
+    if input_entries_skipped > 0 {
+        sink(&Event::InputEntriesSkipped {
+            count: input_entries_skipped,
+            examples,
+        });
+    }
+    let items = match scan {
         Ok(i) => i,
         Err(e) => {
             log.record("error", None, json!({"stage": "input", "message": e}))
@@ -778,6 +805,7 @@ fn pipeline(
         });
     }
     let totals = RunTotals {
+        input_entries_skipped,
         items: results.len() as u64,
         bytes: results.iter().map(|r| r.size).sum(),
         errors,
@@ -1053,6 +1081,64 @@ mod tests {
             tool_version: "0.0.0".into(),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn silent_skips_are_audited() {
+        let ev = tempfile::tempdir().unwrap();
+        let out = tempfile::tempdir().unwrap();
+        let target = tempfile::tempdir().unwrap();
+        std::fs::write(target.path().join("outside"), "x").unwrap();
+        for n in 0..5 {
+            let link = ev.path().join(format!("link{n}"));
+            #[cfg(windows)]
+            assert!(
+                std::process::Command::new("cmd")
+                    .args(["/c", "mklink", "/J"])
+                    .arg(&link)
+                    .arg(target.path())
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+            #[cfg(unix)]
+            std::os::unix::fs::symlink(target.path(), link).unwrap();
+        }
+        let mut events = Vec::new();
+        let s = run(
+            &cfg(ev.path().into(), out.path().into()),
+            &mut |e| events.push(json!(e)),
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+        assert_eq!(s.items, 0);
+        assert_eq!(s.errors, 0);
+        let audit = s.log_dir.join("audit.jsonl");
+        crate::audit::verify(&audit).unwrap();
+        let lines = std::fs::read_to_string(audit).unwrap();
+        let skips: Vec<_> = lines
+            .lines()
+            .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+            .filter(|v| v["action"] == "input_entry_skipped")
+            .collect();
+        assert_eq!(skips.len(), 5);
+        let kind = if cfg!(windows) { "junction" } else { "symlink" };
+        for n in 0..5 {
+            assert!(
+                skips.iter().any(|v| v["details"]
+                    == json!({"path":ev.path().join(format!("link{n}")), "kind":kind}))
+            );
+        }
+        let warning = events
+            .iter()
+            .find(|v| v["event"] == "input_entries_skipped")
+            .unwrap();
+        assert_eq!(warning["count"], 5);
+        assert_eq!(warning["examples"].as_array().unwrap().len(), 3);
+        let stats: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(s.report_dir.join("statistics.json")).unwrap())
+                .unwrap();
+        assert_eq!(stats["totals"]["input_entries_skipped"], 5);
     }
 
     #[test]

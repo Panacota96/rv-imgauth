@@ -73,6 +73,8 @@ image viewer are recorded in the run's `review.jsonl` (`ui_map_viewed`).
 | **Evidence IDs** (result panel) | After a run in a case folder, lists each item's evidence id (E0001…) and its registry check. Read-only. | Nothing |
 | **Warnings** (result panel) | Lists the errors met during the run. Read-only. | Nothing here: the run logs each error as `item_error` |
 
+Folder scans skip symbolic links, junctions and special files. The warning and statistics report show the count. The app lists up to three examples and `audit.jsonl` records every skipped entry. If the worker stops unexpectedly, the app marks the run as failed. Its folder is incomplete.
+
 The timestamp is eIDAS-qualified only if the TSA address is that of a qualified trust service provider (QTSP) on an EU
 trusted list; the default address (DigiCert) is not one.
 

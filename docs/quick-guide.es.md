@@ -77,6 +77,8 @@ ejecución, los mapas que mire en el visor de imágenes quedan registrados en el
 | **ID de evidencia** (panel de resultado) | Tras una ejecución en una carpeta del caso, lista el ID de evidencia de cada elemento (E0001…) y su control contra el registro. Solo lectura. | Nada |
 | **Advertencias** (panel de resultado) | Lista los errores encontrados durante la ejecución. Solo lectura. | Nada aquí: la ejecución registra cada error como `item_error` |
 
+Al explorar carpetas se omiten los enlaces simbólicos, las uniones y los archivos especiales. El aviso y el informe de estadísticas indican el total. La aplicación muestra hasta tres ejemplos y `audit.jsonl` registra cada entrada omitida. Si el proceso se detiene de forma inesperada, la ejecución se marca como fallida y su carpeta queda incompleta.
+
 El sello de tiempo solo es cualificado en el sentido de eIDAS si la dirección de la TSA es la de un prestador
 cualificado de servicios de confianza (QTSP) inscrito en una lista de confianza de la UE; la dirección por defecto
 (DigiCert) no lo es.

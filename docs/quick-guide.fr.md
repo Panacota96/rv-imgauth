@@ -78,6 +78,8 @@ l'exécution (`ui_map_viewed`).
 | **ID des éléments** (panneau de résultat) | Après une exécution dans un dossier de l'affaire, liste l'identifiant de chaque élément (E0001…) et son contrôle contre le registre. Lecture seule. | Rien |
 | **Avertissements** (panneau de résultat) | Liste les erreurs rencontrées pendant l'exécution. Lecture seule. | Rien ici : l'exécution journalise chaque erreur comme `item_error` |
 
+L’analyse des dossiers ignore les liens symboliques, les jonctions et les fichiers spéciaux. L’avertissement et le rapport statistique indiquent le total. L’application affiche jusqu’à trois exemples et `audit.jsonl` consigne chaque entrée ignorée. Si le traitement s’arrête de manière inattendue, l’application signale un échec et le dossier d’exécution reste incomplet.
+
 Cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse est celle d'un prestataire de
 services de confiance qualifié (QTSP) inscrit sur une liste de confiance de l'UE ; l'adresse par défaut (DigiCert) ne
 l'est pas.

@@ -22,6 +22,8 @@ flowchart TD
     B --> E["Fermer / Escape"]
 ```
 
+L’analyse des dossiers ignore les liens symboliques, les jonctions et les fichiers spéciaux. L’avertissement et le rapport statistique indiquent le total. L’application affiche jusqu’à trois exemples et `audit.jsonl` consigne chaque entrée ignorée. Si le traitement s’arrête de manière inattendue, l’application signale un échec et le dossier d’exécution reste incomplet.
+
 ## Déroulement
 
 ```mermaid
