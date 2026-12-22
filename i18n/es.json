@@ -44,6 +44,7 @@
     "page": "Página",
     "of": "de",
     "generated_by": "Generado por",
+    "input_entries_skipped": "Aviso. Enlaces y archivos especiales omitidos ({count}). Consulte audit.jsonl.",
     "cancelled_note": "El usuario canceló la ejecución; solo se informan los elementos procesados antes de la cancelación.",
     "none": "Ninguno",
     "unknown": "desconocido",
@@ -549,6 +550,7 @@
     "sign_pass": "Contraseña del certificado",
     "start": "Iniciar revisión",
     "cancel": "Cancelar",
+    "drop_ignored_running": "Se han ignorado los archivos soltados porque hay una revisión en curso.",
     "cancelling": "Cancelando: se termina el archivo actual y se escriben informes parciales…",
     "files": "archivos",
     "elapsed": "Tiempo transcurrido",
@@ -561,6 +563,7 @@
     "findings": "hallazgos",
     "open_report": "Abrir informe",
     "open_logs": "Abrir carpeta de logs",
+    "worker_interrupted": "El proceso se detuvo de forma inesperada. La carpeta de la ejecución está incompleta.",
     "warnings": "Advertencias",
     "lang_all": "Los tres (EN + ES + FR)",
     "options": "3. Opciones",
@@ -1026,7 +1029,7 @@
           "validation": "Una contraseña incorrecta detiene la ejecución antes del análisis de imágenes."
         },
         "start": {
-          "meaning": "Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Los archivos que se sueltan en la ventana se añaden a la lista. La ejecución en curso ignora esas incorporaciones.",
+          "meaning": "Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Durante la ejecución, la aplicación ignora los archivos que se sueltan en la ventana y muestra un aviso. La lista de evidencias no cambia.",
           "input": "Haga clic cuando haya indicado una carpeta de caso o haya agregado al menos una entrada de evidencia y escrito una carpeta de salida. Al pulsar se hacen otras validaciones.",
           "required": "button",
           "default": "",
@@ -1076,9 +1079,9 @@
         },
         "warnings": {
           "meaning": "Enumera las advertencias, incluidos los fallos de sellado de ImgAuth. Compruebe el sello del registro en el informe de RV HashInv.",
-          "input": "Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias.",
+          "input": "Haga clic en el encabezado para plegar o desplegar la lista cuando haya advertencias.",
           "required": "no",
-          "default": "Plegada",
+          "default": "Desplegada",
           "validation": ""
         }
       }
@@ -1092,7 +1095,7 @@
         "Lea los hallazgos junto con la estructura y los metadatos."
       ],
       "outputs": [
-        "El registro de revisión no es un historial completo de navegación. Mientras el visor siga abierto, solo se registra ui_map_viewed en review.jsonl junto a audit.jsonl si el elemento, el mapa o el modo difieren de la última vista registrada. Un elemento sin mapa no genera ninguna entrada ni cambia esa referencia. Si vuelve al mismo mapa del mismo elemento en el mismo modo, no se añade otra entrada. Si falla la escritura, el evento queda pendiente para el registro de auditoría de la siguiente ejecución."
+        "El visor registra ui_map_viewed en review.jsonl junto a audit.jsonl cuando aparece un mapa o cambia el elemento, el mapa o el modo. Mientras se mantiene la misma vista, no se añaden entradas. Un elemento sin mapas no genera ninguna entrada. Si desde él vuelve al mismo mapa en el mismo modo, se registra una nueva vista. Si falla la escritura, el evento queda pendiente para el registro de auditoría de la siguiente ejecución."
       ],
       "field": {
         "ui_lang": {

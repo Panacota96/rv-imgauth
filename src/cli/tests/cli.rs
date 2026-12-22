@@ -702,6 +702,54 @@ fn run_folder(stdout: &[u8]) -> PathBuf {
 }
 
 #[test]
+fn skipped_input_is_a_warning_in_a_verifiable_case() {
+    let tmp = tempfile::tempdir().unwrap();
+    let case = tmp.path().join("CASE-1");
+    let ev = clean_evidence(tmp.path());
+    seed_registry(&case, "CASE-1", &ev);
+    let link = ev.join("outside");
+    #[cfg(windows)]
+    assert!(
+        std::process::Command::new("cmd")
+            .args(["/c", "mklink", "/J"])
+            .arg(&link)
+            .arg(&case)
+            .status()
+            .unwrap()
+            .success()
+    );
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&case, &link).unwrap();
+    let out = case_analyze(&case)
+        .arg("-i")
+        .arg(&ev)
+        .args(["--recursive", "--lang", "all"])
+        .assert()
+        .code(0)
+        .stderr(predicate::str::contains("audit.jsonl"));
+    let dir = run_folder(&out.get_output().stdout);
+    let stats: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(dir.join("reports/statistics.json")).unwrap())
+            .unwrap();
+    assert_eq!(stats["totals"]["items"], 2);
+    assert_eq!(stats["totals"]["input_entries_skipped"], 1);
+    for lang in ["en", "es", "fr"] {
+        let html =
+            std::fs::read_to_string(dir.join(format!("reports/statistics.{lang}.html"))).unwrap();
+        let warning = rv_imgauth_core::i18n::catalog(lang)
+            .label("input_entries_skipped")
+            .replace("{count}", "1");
+        assert!(html.contains(&warning));
+    }
+    bin()
+        .arg("verify-log")
+        .arg(dir.join("logs"))
+        .assert()
+        .code(0);
+    bin().arg("verify-case").arg(&case).assert().code(0);
+}
+
+#[test]
 fn case_folder_analysis_verify_case_and_tampering() {
     assert_eq!(
         CASE_ROLE,

@@ -17,6 +17,15 @@ pub fn collect(
     list_file: Option<&Path>,
     recursive: bool,
 ) -> Result<Vec<Item>, String> {
+    collect_with_skips(inputs, list_file, recursive, |_, _| Ok(()))
+}
+
+pub(crate) fn collect_with_skips(
+    inputs: &[PathBuf],
+    list_file: Option<&Path>,
+    recursive: bool,
+    mut skipped: impl FnMut(&Path, &'static str) -> Result<(), String>,
+) -> Result<Vec<Item>, String> {
     let mut paths: Vec<PathBuf> = inputs.to_vec();
     if let Some(list) = list_file {
         let text = std::fs::read_to_string(list)
@@ -49,6 +58,18 @@ pub fn collect(
                     entry.map_err(|e| format!("cannot read folder {}: {}", p.display(), e))?;
                 if entry.file_type().is_file() {
                     files.insert(entry.into_path());
+                } else if !entry.file_type().is_dir() {
+                    let path = entry.path();
+                    let kind = if entry.file_type().is_symlink() {
+                        // A link that cannot be inspected is still recorded; it never stops the scan.
+                        link_kind(path).unwrap_or("other")
+                    } else {
+                        "other"
+                    };
+                    skipped(
+                        &std::path::absolute(path).unwrap_or_else(|_| path.to_owned()),
+                        kind,
+                    )?;
                 }
             }
         } else {
@@ -72,9 +93,138 @@ pub fn collect(
     Ok(items)
 }
 
+#[cfg(not(windows))]
+fn link_kind(_: &Path) -> Result<&'static str, String> {
+    Ok("symlink")
+}
+
+#[cfg(windows)]
+fn classify_tag(tag: u32) -> &'static str {
+    use windows_sys::Win32::System::SystemServices::{
+        IO_REPARSE_TAG_MOUNT_POINT, IO_REPARSE_TAG_SYMLINK,
+    };
+    match tag {
+        IO_REPARSE_TAG_MOUNT_POINT => "junction",
+        IO_REPARSE_TAG_SYMLINK => "symlink",
+        _ => "other",
+    }
+}
+
+// Both junctions and symbolic links are is_symlink() in std and walkdir.
+// Query the entry itself, including when its target is absent.
+#[cfg(windows)]
+fn link_kind(path: &Path) -> Result<&'static str, String> {
+    use std::os::windows::{fs::OpenOptionsExt, io::AsRawHandle};
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_ATTRIBUTE_TAG_INFO, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT,
+        FileAttributeTagInfo, GetFileInformationByHandleEx,
+    };
+    let error = |e| format!("cannot inspect {}: {e}", path.display());
+    let file = std::fs::OpenOptions::new()
+        .access_mode(0)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS)
+        .open(path)
+        .map_err(error)?;
+    let mut info = FILE_ATTRIBUTE_TAG_INFO::default();
+    // SAFETY: file owns the live handle and info matches the requested class and buffer size.
+    let ok = unsafe {
+        GetFileInformationByHandleEx(
+            file.as_raw_handle(),
+            FileAttributeTagInfo,
+            (&raw mut info).cast(),
+            std::mem::size_of_val(&info) as u32,
+        )
+    };
+    if ok == 0 {
+        return Err(error(std::io::Error::last_os_error()));
+    }
+    Ok(classify_tag(info.ReparseTag))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[cfg(windows)]
+    fn windows_tags_without_privileges() {
+        assert_eq!(classify_tag(0xa0000003), "junction");
+        assert_eq!(classify_tag(0xa000000c), "symlink");
+        assert_eq!(classify_tag(0), "other");
+    }
+
+    #[test]
+    fn file_and_folder_links() {
+        let d = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let file = outside.path().join("sentinel");
+        std::fs::write(&file, "x").unwrap();
+        let mut expected = Vec::new();
+        for (name, target) in [("file", file.as_path()), ("folder", outside.path())] {
+            let path = d.path().join(name);
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::{symlink_dir, symlink_file};
+                let create = if name == "file" {
+                    symlink_file(target, &path)
+                } else {
+                    symlink_dir(target, &path)
+                };
+                if let Err(e) = create {
+                    assert_eq!(e.raw_os_error(), Some(1314), "{e}");
+                    eprintln!("Cannot test {name} symlink: {e}");
+                    continue;
+                }
+            }
+            #[cfg(unix)]
+            std::os::unix::fs::symlink(target, &path).unwrap();
+            assert!(
+                std::fs::symlink_metadata(&path)
+                    .unwrap()
+                    .file_type()
+                    .is_symlink()
+            );
+            expected.push((path, "symlink"));
+        }
+        #[cfg(unix)]
+        let _socket = {
+            let path = d.path().join("socket");
+            expected.push((path.clone(), "other"));
+            std::os::unix::net::UnixListener::bind(path).unwrap()
+        };
+        let mut seen = Vec::new();
+        let items = collect_with_skips(&[d.path().into()], None, true, |path, kind| {
+            seen.push((path.to_owned(), kind));
+            Ok(())
+        })
+        .unwrap();
+        assert!(items.is_empty());
+        seen.sort();
+        assert_eq!(seen, expected);
+    }
+
+    #[test]
+    fn a_selected_folder_that_is_a_link_is_refused_not_skipped() {
+        let d = tempfile::tempdir().unwrap();
+        let real = d.path().join("real");
+        let link = d.path().join("link");
+        std::fs::create_dir(&real).unwrap();
+        std::fs::write(real.join("a.txt"), "x").unwrap();
+        #[cfg(windows)]
+        assert!(
+            std::process::Command::new("cmd")
+                .args(["/c", "mklink", "/J"])
+                .arg(&link)
+                .arg(&real)
+                .status()
+                .unwrap()
+                .success()
+        );
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        let error = collect(&[link], None, true).unwrap_err();
+        assert!(error.contains("neither a file nor a folder"), "{error}");
+    }
 
     #[test]
     fn files_folders_lists_and_recursion() {

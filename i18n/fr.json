@@ -44,6 +44,7 @@
     "page": "Page",
     "of": "sur",
     "generated_by": "Généré par",
+    "input_entries_skipped": "Attention ! Liens et fichiers spéciaux ignorés ({count}). Voir audit.jsonl.",
     "cancelled_note": "L'exécution a été annulée par l'utilisateur ; seuls les éléments traités avant l'annulation sont rapportés.",
     "none": "Aucun",
     "unknown": "inconnu",
@@ -549,6 +550,7 @@
     "sign_pass": "Mot de passe du certificat",
     "start": "Lancer l'analyse",
     "cancel": "Annuler",
+    "drop_ignored_running": "Dépôt ignoré car une analyse est en cours.",
     "cancelling": "Annulation : fin du fichier en cours, puis écriture des rapports partiels…",
     "files": "fichiers",
     "elapsed": "Temps écoulé",
@@ -561,6 +563,7 @@
     "findings": "constatations",
     "open_report": "Ouvrir le rapport",
     "open_logs": "Ouvrir le dossier des journaux",
+    "worker_interrupted": "Le traitement s’est arrêté de manière inattendue. Le dossier d’exécution est incomplet.",
     "warnings": "Avertissements",
     "lang_all": "Les trois (EN + ES + FR)",
     "options": "3. Options",
@@ -1026,7 +1029,7 @@
           "validation": "Un mot de passe incorrect arrête l'exécution avant l'analyse des images."
         },
         "start": {
-          "meaning": "Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Les fichiers déposés sur la fenêtre s'ajoutent à la liste. L'exécution en cours ignore ces ajouts.",
+          "meaning": "Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Pendant l’analyse, l’application ignore les fichiers déposés sur la fenêtre et affiche un avis. La liste des éléments de preuve reste inchangée.",
           "input": "Cliquez après avoir renseigné un dossier d'affaire ou ajouté au moins un élément et renseigné un dossier de sortie. D'autres contrôles ont lieu après le clic.",
           "required": "button",
           "default": "",
@@ -1076,9 +1079,9 @@
         },
         "warnings": {
           "meaning": "Liste les avertissements, dont les échecs d'horodatage d'ImgAuth. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv.",
-          "input": "Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents.",
+          "input": "Cliquez sur le titre pour replier ou déplier la liste lorsque des avertissements sont présents.",
           "required": "no",
-          "default": "Repliée",
+          "default": "Dépliée",
           "validation": ""
         }
       }
@@ -1092,7 +1095,7 @@
         "Consultez les constats avec la structure et les métadonnées."
       ],
       "outputs": [
-        "Le journal de revue ne retrace pas toute la navigation. Tant que la visionneuse reste ouverte, elle consigne ui_map_viewed dans review.jsonl à côté du fichier audit.jsonl uniquement si l'élément, la carte ou le mode diffère de la dernière vue enregistrée. Un élément sans carte ne crée aucune entrée et ne change pas cette référence. Revenir ensuite à la même carte du même élément dans le même mode ne crée aucune entrée. Si l'écriture échoue, l'événement est mis en attente pour le journal d'audit de la prochaine exécution."
+        "La visionneuse consigne ui_map_viewed dans review.jsonl à côté du fichier audit.jsonl lorsqu’une carte apparaît ou que l’élément, la carte ou le mode change. Tant que la même vue reste affichée, aucune entrée ne s’ajoute. Un élément sans carte ne crée aucune entrée. Si vous revenez ensuite à la même carte dans le même mode, la visionneuse enregistre une nouvelle vue. Si l'écriture échoue, l'événement est mis en attente pour le journal d'audit de la prochaine exécution."
       ],
       "field": {
         "ui_lang": {

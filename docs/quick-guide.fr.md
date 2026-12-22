@@ -78,6 +78,8 @@ l'exécution (`ui_map_viewed`).
 | **ID des éléments** (panneau de résultat) | Après une exécution dans un dossier de l'affaire, liste l'identifiant de chaque élément (E0001…) et son contrôle contre le registre. Lecture seule. | Rien |
 | **Avertissements** (panneau de résultat) | Liste les erreurs rencontrées pendant l'exécution. Lecture seule. | Rien ici : l'exécution journalise chaque erreur comme `item_error` |
 
+L’analyse des dossiers ignore les liens symboliques, les jonctions et les fichiers spéciaux. L’avertissement et le rapport statistique indiquent le total. L’application affiche jusqu’à trois exemples et `audit.jsonl` consigne chaque entrée ignorée. Si le traitement s’arrête de manière inattendue, l’application signale un échec et le dossier d’exécution reste incomplet.
+
 Cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse est celle d'un prestataire de
 services de confiance qualifié (QTSP) inscrit sur une liste de confiance de l'UE ; l'adresse par défaut (DigiCert) ne
 l'est pas.
@@ -149,14 +151,14 @@ Examinez la structure, les métadonnées et les indices de compression. Utilisez
 | **Certificat de signature (.p12/.pfx)** | Signe les PDF avec un fichier PKCS#12 contenant une clé privée RSA. | Facultatif (par défaut : Vide (PDF non signés)) | Saisissez le chemin du fichier ou utilisez Parcourir sous Windows. L'application refuse un chemin qui ne mène pas à un fichier. | L'exécution échoue avant l'analyse des images si le fichier ne peut pas être ouvert, si la clé n'est pas de type RSA ou si le mot de passe est incorrect. |
 | **Parcourir…** | Ouvre le sélecteur du fichier de signature PKCS#12. | Bouton | Sous Windows, sélectionnez un fichier .p12 ou .pfx contenant une clé privée RSA. | - |
 | **Mot de passe du certificat** | Permet d'ouvrir le fichier PKCS#12. Le mot de passe reste en mémoire et ne figure jamais dans les journaux. | Facultatif (par défaut : Vide) | Saisissez le mot de passe du fichier s'il en a un. | Un mot de passe incorrect arrête l'exécution avant l'analyse des images. |
-| **Lancer l'analyse** | Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Les fichiers déposés sur la fenêtre s'ajoutent à la liste. L'exécution en cours ignore ces ajouts. | Bouton | Cliquez après avoir renseigné un dossier d'affaire ou ajouté au moins un élément et renseigné un dossier de sortie. D'autres contrôles ont lieu après le clic. | - |
+| **Lancer l'analyse** | Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Pendant l’analyse, l’application ignore les fichiers déposés sur la fenêtre et affiche un avis. La liste des éléments de preuve reste inchangée. | Bouton | Cliquez après avoir renseigné un dossier d'affaire ou ajouté au moins un élément et renseigné un dossier de sortie. D'autres contrôles ont lieu après le clic. | - |
 | **Annuler** | Pendant l'enregistrement, demande un arrêt sans analyse. Ensuite, la demande est contrôlée entre les fichiers et les blocs de hachage. L'analyse en cours se termine avant l'arrêt. Les rapports partiels dépendent du succès de l'écriture. | Bouton | Cliquez pendant l'exécution. | - |
 | **ID des éléments** | Affiche, pour chaque fichier rattaché à l'affaire, son identifiant d'élément et le résultat de la comparaison avec le registre : vérifié, non concordant ou absent du registre de l'affaire. | Facultatif (par défaut : Dépliée) | Cliquez sur le titre pour déplier ou replier la liste lorsque les résultats de l'affaire sont disponibles. | - |
 | **Ouvrir le rapport** | Ouvre le rapport statistique HTML dans la langue de rapport sélectionnée (en anglais si les trois sont sélectionnées). | Bouton | Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés. | - |
 | **Ouvrir le dossier des journaux** | Ouvre le dossier des journaux de l'exécution. | Bouton | Cliquez lorsque les résultats d'une exécution terminée ou annulée sont affichés. | - |
 | **Ouvrir le rapport d'empreintes** | Ouvre les statistiques d'enregistrement ou leur dossier si le HTML manque. | Bouton | Cliquez si le dossier du rapport d'enregistrement est disponible. | - |
 | **Voir l'image** | Ouvre la visionneuse pour cette ligne. | Bouton | Cliquez sur une ligne disponible dans la visionneuse. | - |
-| **Avertissements** | Liste les avertissements, dont les échecs d'horodatage d'ImgAuth. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv. | Facultatif (par défaut : Repliée) | Cliquez sur le titre pour déplier ou replier la liste lorsque des avertissements sont présents. | - |
+| **Avertissements** | Liste les avertissements, dont les échecs d'horodatage d'ImgAuth. Vérifiez l'horodatage de l'enregistrement dans le rapport de RV HashInv. | Facultatif (par défaut : Dépliée) | Cliquez sur le titre pour replier ou déplier la liste lorsque des avertissements sont présents. | - |
 
 Ce qu'il écrit et affiche:
 
@@ -194,7 +196,7 @@ Comparez l'aperçu enregistré aux cartes sans rouvrir l'élément de preuve. Le
 
 Ce qu'il écrit et affiche:
 
-- Le journal de revue ne retrace pas toute la navigation. Tant que la visionneuse reste ouverte, elle consigne ui_map_viewed dans review.jsonl à côté du fichier audit.jsonl uniquement si l'élément, la carte ou le mode diffère de la dernière vue enregistrée. Un élément sans carte ne crée aucune entrée et ne change pas cette référence. Revenir ensuite à la même carte du même élément dans le même mode ne crée aucune entrée. Si l'écriture échoue, l'événement est mis en attente pour le journal d'audit de la prochaine exécution.
+- La visionneuse consigne ui_map_viewed dans review.jsonl à côté du fichier audit.jsonl lorsqu’une carte apparaît ou que l’élément, la carte ou le mode change. Tant que la même vue reste affichée, aucune entrée ne s’ajoute. Un élément sans carte ne crée aucune entrée. Si vous revenez ensuite à la même carte dans le même mode, la visionneuse enregistre une nouvelle vue. Si l'écriture échoue, l'événement est mis en attente pour le journal d'audit de la prochaine exécution.
 
 Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.
 <!-- help:end -->

@@ -20,6 +20,8 @@ flowchart TD
     B --> E["Close / Escape"]
 ```
 
+Folder scans skip symbolic links, junctions and special files. The warning and statistics report show the count. The app lists up to three examples and `audit.jsonl` records every skipped entry. If the worker stops unexpectedly, the app marks the run as failed. Its folder is incomplete.
+
 ## Workflow
 
 ```mermaid
@@ -33,7 +35,7 @@ flowchart TD
     E -->|Cancel| F["Partial reports + run_cancelled"]
     E -->|done| G["Results table · Open report · Open log folder"]
     G -->|View image| V["Image viewer<br/>original | overlay · findings · structure · metadata"]
-    V -->|different from last recorded view| R[("review.jsonl<br/>ui_map_viewed")]
+    V -->|newly displayed map or changed mode| R[("review.jsonl<br/>ui_map_viewed")]
     V -->|Back to results| G
 ```
 
@@ -47,7 +49,7 @@ flowchart TD
 | **4. Reports** | Report language (English, Español, Français or all three), output folder (locked to the case folder when one is set), examiner, case ID. |
 | **5. Trust** | *Custody form* (Colombia / France), *Trusted timestamp* (on by default), signing certificate and its password (memory only, never logged). |
 | **Interface language** | Top-right selector; independent of the report language. |
-| **Start review / Cancel** | Start review takes a snapshot of the evidence list and settings. The controls are disabled during the run. Files dropped on the window still join the list. The current run ignores those additions. The button changes to *Cancel*. |
+| **Start review / Cancel** | Start review takes a snapshot of the evidence list and settings. The controls are disabled during the run. The window ignores file drops during the run and displays a notice. The evidence list stays unchanged. The button changes to *Cancel*. |
 | **Progress** | Bar by bytes, files done / total, elapsed time and estimated time remaining; the current file. During an intake: *Intake (RV HashInv): n/N files*. |
 | **Result** | Counts by severity, **Open report**, **Open log folder**, **Open hash report** (after an intake), and the **Results** table: file, status (ok / attention / problem), number of findings with the highest severity, number of maps, evidence id in a case, and **View image**. |
 
@@ -99,7 +101,7 @@ decoded; the image is larger than *Largest image*; or the file is not an image a
 
 ### The review log
 
-The review log is not a complete navigation history. While the viewer stays open, it records `ui_map_viewed` in `review.jsonl` beside `audit.jsonl` only when the item, map or mode differs from the last recorded view. An item without a map records nothing and leaves that view unchanged. Returning to the same map on the same item in the same mode then adds no entry.
+The viewer records `ui_map_viewed` in `review.jsonl` beside `audit.jsonl` when a map appears or the item, map or mode changes. Repeated frames of the same view add no entries. An item without maps records nothing. Returning from it to the same map in the same mode records a new view.
 
 ```json
 {"seq": 1, "at_utc": "…", "actor": "…", "action": "ui_map_viewed", "run_id": "20261028T…",

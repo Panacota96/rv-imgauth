@@ -77,6 +77,8 @@ ejecución, los mapas que mire en el visor de imágenes quedan registrados en el
 | **ID de evidencia** (panel de resultado) | Tras una ejecución en una carpeta del caso, lista el ID de evidencia de cada elemento (E0001…) y su control contra el registro. Solo lectura. | Nada |
 | **Advertencias** (panel de resultado) | Lista los errores encontrados durante la ejecución. Solo lectura. | Nada aquí: la ejecución registra cada error como `item_error` |
 
+Al explorar carpetas se omiten los enlaces simbólicos, las uniones y los archivos especiales. El aviso y el informe de estadísticas indican el total. La aplicación muestra hasta tres ejemplos y `audit.jsonl` registra cada entrada omitida. Si el proceso se detiene de forma inesperada, la ejecución se marca como fallida y su carpeta queda incompleta.
+
 El sello de tiempo solo es cualificado en el sentido de eIDAS si la dirección de la TSA es la de un prestador
 cualificado de servicios de confianza (QTSP) inscrito en una lista de confianza de la UE; la dirección por defecto
 (DigiCert) no lo es.
@@ -147,14 +149,14 @@ Examine la estructura, los metadatos y los indicios de compresión. Use los hall
 | **Certificado de firma (.p12/.pfx)** | Firma los PDF con un archivo PKCS#12 que contiene una clave privada RSA. | Opcional (por defecto: Vacío (PDF sin firma)) | Escriba la ruta al archivo o use Examinar en Windows. La aplicación rechaza una ruta que no apunta a un archivo. | La ejecución falla antes del análisis de imágenes si no se puede abrir el archivo, la clave no es RSA o la contraseña es incorrecta. |
 | **Examinar…** | Abre el selector del archivo de firma PKCS#12. | Botón | En Windows, seleccione un archivo .p12 o .pfx con una clave privada RSA. | - |
 | **Contraseña del certificado** | Permite abrir el archivo PKCS#12. La contraseña se mantiene en memoria y nunca se registra. | Opcional (por defecto: Vacío) | Introduzca la contraseña del archivo si la tiene. | Una contraseña incorrecta detiene la ejecución antes del análisis de imágenes. |
-| **Iniciar revisión** | Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Los archivos que se sueltan en la ventana se añaden a la lista. La ejecución en curso ignora esas incorporaciones. | Botón | Haga clic cuando haya indicado una carpeta de caso o haya agregado al menos una entrada de evidencia y escrito una carpeta de salida. Al pulsar se hacen otras validaciones. | - |
+| **Iniciar revisión** | Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Durante la ejecución, la aplicación ignora los archivos que se sueltan en la ventana y muestra un aviso. La lista de evidencias no cambia. | Botón | Haga clic cuando haya indicado una carpeta de caso o haya agregado al menos una entrada de evidencia y escrito una carpeta de salida. Al pulsar se hacen otras validaciones. | - |
 | **Cancelar** | Durante el registro solicita parar sin analizar. Después se comprueba entre archivos y bloques de cálculo de huellas. El análisis en curso termina primero. Los informes parciales dependen de que se complete la escritura. | Botón | Haga clic durante la ejecución. | - |
 | **ID de evidencia** | Muestra, para cada archivo vinculado al caso, su ID de evidencia y el resultado de la comparación con el registro: verificado, no coincide o no está en el registro del caso. | Opcional (por defecto: Desplegada) | Haga clic en el encabezado para desplegar o plegar la lista cuando haya resultados del caso. | - |
 | **Abrir informe** | Abre el informe HTML de estadísticas en el idioma de informe seleccionado (inglés si se eligen los tres). | Botón | Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada. | - |
 | **Abrir carpeta de logs** | Abre la carpeta de registros de la ejecución. | Botón | Haga clic cuando se muestren los resultados de una ejecución finalizada o cancelada. | - |
 | **Abrir informe de hashes** | Abre las estadísticas de registro o su carpeta si falta el HTML. | Botón | Pulse cuando esté disponible la carpeta del informe de registro. | - |
 | **Ver imagen** | Abre el visor de imágenes de esta fila. | Botón | Pulse en una fila con un elemento disponible en el visor. | - |
-| **Advertencias** | Enumera las advertencias, incluidos los fallos de sellado de ImgAuth. Compruebe el sello del registro en el informe de RV HashInv. | Opcional (por defecto: Plegada) | Haga clic en el encabezado para desplegar o plegar la lista cuando haya advertencias. | - |
+| **Advertencias** | Enumera las advertencias, incluidos los fallos de sellado de ImgAuth. Compruebe el sello del registro en el informe de RV HashInv. | Opcional (por defecto: Desplegada) | Haga clic en el encabezado para plegar o desplegar la lista cuando haya advertencias. | - |
 
 Qué escribe y muestra:
 
@@ -192,7 +194,7 @@ Compare la vista previa guardada con los mapas sin volver a abrir la evidencia. 
 
 Qué escribe y muestra:
 
-- El registro de revisión no es un historial completo de navegación. Mientras el visor siga abierto, solo se registra ui_map_viewed en review.jsonl junto a audit.jsonl si el elemento, el mapa o el modo difieren de la última vista registrada. Un elemento sin mapa no genera ninguna entrada ni cambia esa referencia. Si vuelve al mismo mapa del mismo elemento en el mismo modo, no se añade otra entrada. Si falla la escritura, el evento queda pendiente para el registro de auditoría de la siguiente ejecución.
+- El visor registra ui_map_viewed en review.jsonl junto a audit.jsonl cuando aparece un mapa o cambia el elemento, el mapa o el modo. Mientras se mantiene la misma vista, no se añaden entradas. Un elemento sin mapas no genera ninguna entrada. Si desde él vuelve al mismo mapa en el mismo modo, se registra una nueva vista. Si falla la escritura, el evento queda pendiente para el registro de auditoría de la siguiente ejecución.
 
 La evidencia nunca se modifica: las herramientas Rakvor solo la leen. Cada resultado es una señal, no un veredicto: dice lo que se observó, no lo que prueba.
 <!-- help:end -->
