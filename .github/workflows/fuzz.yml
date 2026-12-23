@@ -34,7 +34,7 @@ jobs:
         if: steps.nightly.outcome == 'success'
         run: |
           mkdir -p fuzz/corpus/parse
-          cp examples/sample/evidence/* fuzz/corpus/parse/
+          find examples/sample/evidence -type f -exec cp {} fuzz/corpus/parse/ \;
       - name: Fuzz parse_any() (a crash, panic, timeout or out-of-memory fails the job)
         if: steps.nightly.outcome == 'success'
         run: cargo +nightly fuzz run parse -- -max_total_time="$FUZZ_SECONDS" -timeout=30 -rss_limit_mb=2048
