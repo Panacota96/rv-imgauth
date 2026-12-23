@@ -49,7 +49,7 @@ flowchart TD
 | **4. Reports** | Report language (English, Español, Français or all three), output folder (locked to the case folder when one is set), examiner, case ID. |
 | **5. Trust** | *Custody form* (Colombia / France), *Trusted timestamp* (on by default), signing certificate and its password (memory only, never logged). |
 | **Interface language** | Top-right selector; independent of the report language. |
-| **Start review / Cancel** | Start review takes a snapshot of the evidence list and settings. The controls are disabled during the run. The window ignores file drops during the run and displays a notice. The evidence list stays unchanged. The button changes to *Cancel*. |
+| **Start review / Cancel** | Start review takes a snapshot of the evidence list and settings. The controls are disabled during the run. The window ignores file drops during the run and displays a notice. The evidence list stays unchanged. The button changes to *Cancel*. Closing the window during a run also cancels it: the window stays until the partial reports and the audit log are complete (a pending timestamp request can take up to 15 seconds, and a file on a storage device that does not answer, longer). If the run itself fails or the case log cannot be completed, the error is shown and you close the window again. |
 | **Progress** | Bar by bytes, files done / total, elapsed time and estimated time remaining; the current file. During an intake: *Intake (RV HashInv): n/N files*. |
 | **Result** | Counts by severity, **Open report**, **Open log folder**, **Open hash report** (after an intake), and the **Results** table: file, status (ok / attention / problem), number of findings with the highest severity, number of maps, evidence id in a case, and **View image**. |
 
@@ -137,6 +137,7 @@ Before the run starts, the GUI writes every choice to the run's audit log, each 
 | Opened by RV Hub with `--case-dir` | `ui_case_dir_from_launcher`, `ui_case_dir_changed` (or `ui_launch_argument_ignored`) |
 | Start | `ui_start_clicked` (final settings, all options) |
 | Cancel | `item_cancelled`, `run_cancelled` |
+| Close the window during a run | `run_cancelled` if files were still being processed, then `run_finished` |
 | After the run: maps viewed | `ui_map_viewed` in the run's `review.jsonl` |
 
 Validation messages before a run are not logged (no run, no log yet).
