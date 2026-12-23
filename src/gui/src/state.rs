@@ -135,6 +135,8 @@ pub struct GuiState {
     /// Last failure to write the reviewed run's review log (the view was then noted for the next run).
     pub review_error: Option<String>,
     pub case_id: String,
+    /// The case ID the run on screen was started with.
+    pub run_case_id: String,
     pub phase: Phase,
     pub progress: Progress,
     pub current_item: String,
@@ -185,6 +187,7 @@ impl Default for GuiState {
             actor: rv_imgauth_core::env::os_user(),
             review_error: None,
             case_id: String::new(),
+            run_case_id: String::new(),
             phase: Phase::Idle,
             progress: Progress::default(),
             current_item: String::new(),
@@ -460,8 +463,10 @@ impl GuiState {
     /// Rule: with a case folder the output folder is `<case>/runs/<tool>/<RUN-ID>` and cannot be edited.
     pub fn set_case_dir(&mut self, path: &str) {
         let path = path.trim().trim_matches('"').to_string();
-        if self.case_dir != path {
+        if self.case_dir != path && !self.is_running() {
             self.case_dir = path.clone();
+            // The previous case's run must never be shown under the new case.
+            self.clear_run();
             self.note(
                 "ui_case_dir_changed",
                 json!({"path": if path.is_empty() { Value::Null } else { json!(path) }, "role": CASE_ROLE.name()}),
@@ -698,8 +703,20 @@ impl GuiState {
         })
     }
 
-    pub fn start(&mut self) {
-        self.phase = Phase::Running;
+    /// Clears a finished run whose case ID is no longer the one in the window. True when it did.
+    pub fn clear_stale_run(&mut self) -> bool {
+        let stale = self.phase != Phase::Idle
+            && !self.is_running()
+            && self.case_id.trim() != self.run_case_id;
+        if stale {
+            self.clear_run();
+        }
+        stale
+    }
+
+    /// Removes everything shown about the last run; its files stay where they were written.
+    fn clear_run(&mut self) {
+        self.phase = Phase::Idle;
         self.progress = Progress::default();
         self.current_item.clear();
         self.warnings.clear();
@@ -709,6 +726,13 @@ impl GuiState {
         self.evidence.clear();
         self.intake_progress = None;
         self.intake_report_dir = None;
+        self.review_error = None;
+    }
+
+    pub fn start(&mut self) {
+        self.clear_run();
+        self.run_case_id = self.case_id.trim().to_string();
+        self.phase = Phase::Running;
         // Recorded actions now belong to this run's audit log.
         self.ui_actions.clear();
     }
@@ -1737,6 +1761,65 @@ pub fn decode_png(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn another_case_never_shows_the_previous_run() {
+        let mut s = GuiState::default();
+        s.set_case_dir("case-a");
+        s.start();
+        s.set_case_dir("case-b");
+        assert_eq!(s.case_dir, "case-a", "the case stays while a run is going");
+        s.apply(&Event::EvidenceLinked {
+            index: 0,
+            path: "a.bin".into(),
+            evidence_id: None,
+            status: "verified".into(),
+        });
+        s.apply(&Event::RunFinished {
+            items: 4,
+            bytes: 400,
+            errors: 0,
+            elapsed_ms: 8000,
+            high: 0,
+            medium: 0,
+            low: 0,
+            info: 0,
+            report_dir: "out/reports/R".into(),
+            log_dir: "out/logs/R".into(),
+            cancelled: false,
+        });
+        s.warnings.push("from case A".into());
+        s.viewer.open = true;
+        s.review_error = Some("a".into());
+        assert!(s.outcome.is_some() && !s.evidence.is_empty());
+        s.case_id = " ".into();
+        assert!(!s.clear_stale_run() && s.outcome.is_some());
+        s.set_case_dir("case-b");
+        assert!(s.outcome.is_none() && s.evidence.is_empty() && s.warnings.is_empty());
+        assert!(s.current_item.is_empty() && s.phase == Phase::Idle);
+        assert!(!s.viewer.open && s.review_error.is_none());
+        // The ID alone changes: the folder is the same.
+        s.start();
+        s.apply(&Event::RunFinished {
+            items: 4,
+            bytes: 400,
+            errors: 0,
+            elapsed_ms: 8000,
+            high: 0,
+            medium: 0,
+            low: 0,
+            info: 0,
+            report_dir: "out/reports/R".into(),
+            log_dir: "out/logs/R".into(),
+            cancelled: false,
+        });
+        assert!(!s.clear_stale_run() && s.outcome.is_some());
+        s.case_id = "B".into();
+        assert!(s.clear_stale_run() && s.outcome.is_none());
+        s.start();
+        s.case_id = "C".into();
+        assert!(!s.clear_stale_run() && s.is_running());
+    }
 
     #[test]
     fn at_most_two_and_at_least_one_algorithm() {
