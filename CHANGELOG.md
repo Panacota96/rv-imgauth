@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.5.0](https://github.com/Panacota96/rv-imgauth/compare/v0.4.4...v0.5.0) (2026-12-23)
+
+
+### Features
+
+* **gui:** add in-app "How to use" help (R-045) ([#45](https://github.com/Panacota96/rv-imgauth/issues/45)) ([9e3b758](https://github.com/Panacota96/rv-imgauth/commit/9e3b758adc1d5e28988e0b3059a3d13cee7055bc))
+
+
+### Bug Fixes
+
+* **gui:** never show a run under another case ([#49](https://github.com/Panacota96/rv-imgauth/issues/49)) ([11e52a7](https://github.com/Panacota96/rv-imgauth/commit/11e52a7df04eb63f66c29a3bf8535c412e608d56))
+* **gui:** report failed guide launches ([#48](https://github.com/Panacota96/rv-imgauth/issues/48)) ([f68c682](https://github.com/Panacota96/rv-imgauth/commit/f68c6829610d151c763bcde6614afaf241d9e922))
+* report dead workers, skipped links and files dropped during a run ([#47](https://github.com/Panacota96/rv-imgauth/issues/47)) ([9587223](https://github.com/Panacota96/rv-imgauth/commit/95872239a598a5a90f609fb5b0c2fd4051382c24))
+
 ## [0.4.4](https://github.com/Panacota96/rv-imgauth/compare/v0.4.3...v0.4.4) (2026-12-15)
 
 
