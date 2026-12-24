@@ -183,21 +183,44 @@ pub struct ReferenceRow {
     pub per_reference: Vec<String>,
 }
 
-/// Why an image cannot serve as a reference: its missing parts would make properties of the set "vary" and so
-/// hide real differences.
+/// What a HEIF anomaly says when a part of the file is missing. The others are oddities of a complete file, such as
+/// a thumbnail with another aspect ratio.
+const HEIF_PART_MISSING: [&str; 7] = [
+    "beyond the end of the file",
+    "truncated",
+    "not declared",
+    "no primary item",
+    "no idat box",
+    "not resolved",
+    "could not be read",
+];
+
+/// Why an image cannot serve as a reference: its missing parts would make properties of the set "vary", or be
+/// "absent in both", and so hide real differences.
 pub fn unusable(p: &ParsedImage) -> Option<String> {
     // The parsers keep damage as texts; `metadata` turns them into the signal every item gets.
     let damage = crate::parse::signals::metadata(p)
         .into_iter()
         .chain(p.signals.iter().cloned())
-        .find(|s| {
-            matches!(
-                s.code.as_str(),
-                "FILE_STRUCTURE_DAMAGED" | "HEIF_STRUCTURE_ANOMALY"
-            )
+        .find(|s| match s.code.as_str() {
+            "FILE_STRUCTURE_DAMAGED" => true,
+            "HEIF_STRUCTURE_ANOMALY" => s
+                .params
+                .get("problems")
+                .is_none_or(|p| HEIF_PART_MISSING.iter().any(|m| p.contains(m))),
+            _ => false,
         });
     if let Some(s) = damage {
         return Some(s.params.get("problems").cloned().unwrap_or_default());
+    }
+    // A whole EXIF block that cannot be read, not one odd tag in it.
+    if let Some(e) = p
+        .metadata
+        .problems
+        .iter()
+        .find(|e| e.starts_with("EXIF (") && e.contains("could not be read"))
+    {
+        return Some(e.clone());
     }
     (p.width == 0 || p.height == 0).then(|| "no image size".to_string())
 }
@@ -562,9 +585,22 @@ mod tests {
         p.metadata.problems = vec!["EXIF: an unreadable tag".into()];
         assert_eq!(unusable(&p), None);
         p.signals = vec![
-            Signal::new("HEIF_STRUCTURE_ANOMALY", "low").with("problems", "extent past the end"),
+            Signal::new("HEIF_STRUCTURE_ANOMALY", "low")
+                .with("problems", "the primary item is marked hidden"),
         ];
+        assert_eq!(unusable(&p), None, "an oddity of a complete file");
+        p.signals = vec![Signal::new("HEIF_STRUCTURE_ANOMALY", "low").with(
+            "problems",
+            "an extent of item 1 (9 bytes at offset 9) lies beyond the end of the file",
+        )];
         assert!(unusable(&p).is_some());
+        p.signals.clear();
+        p.metadata.problems = vec!["EXIF (APP1) could not be read: bad TIFF header".into()];
+        assert!(
+            unusable(&p).is_some(),
+            "no EXIF is not the same as unreadable EXIF"
+        );
+        p.metadata.problems.clear();
         p.signals.clear();
         p.width = 0;
         assert!(unusable(&p).is_some());
