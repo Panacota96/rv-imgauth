@@ -333,7 +333,8 @@ is recorded in the report.
 - The result is "consistent" or "inconsistent with the reference set (n = …)", with a per-property table in the
   technical report.
 - Use at least two references: with one, every property counts as shared.
-- A PNG, WebP or HEIC item compared with JPEG references is reported inconsistent on format alone (G-IMG6).
+- An item in another format than the references (for example a PNG against JPEG references) is compared only on the
+  properties both formats can hold; the different format is reported as information.
 
 ## 11. Troubleshooting and exit codes
 

@@ -343,7 +343,8 @@ seule et leur SHA-256 est consigné dans le rapport.
 - Le résultat est « consistent » ou « inconsistent with the reference set (n = …) », avec un tableau par propriété
   dans le rapport technique.
 - Utilisez au moins deux références : avec une seule, chaque propriété compte comme partagée.
-- Un élément PNG, WebP ou HEIC comparé à des références JPEG est déclaré incohérent sur le seul format (G-IMG6).
+- Un élément dans un autre format que les références (par exemple un PNG face à des références JPEG) n'est comparé que
+  sur les propriétés que les deux formats admettent ; le format différent est signalé à titre d'information.
 
 ## 11. Dépannage et codes de sortie
 

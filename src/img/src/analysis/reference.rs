@@ -8,10 +8,15 @@
 //! one camera agree); ICC profile hash; chroma subsampling; PNG chunk sequence (consecutive IDAT collapsed);
 //! HEIF item types.
 //!
-//! A property is compared only when ALL references give the same value for it (a property that varies within
-//! the reference set says nothing) and it applies to the item. Results: REFERENCE_INCONSISTENT {n, differences}
-//! ("property: item X vs reference Y", joined by "; ") and REFERENCE_CONSISTENT {n, compared} (the properties
-//! that agree); both can appear. Limits (Mullan, Riess & Freiling, DFRWS EU 2019): settings, firmware and apps
+//! When some references are in the item's file format, the item is compared with those only. A property is
+//! compared only when ALL of them give the same value for it (a property that varies within the reference set
+//! says nothing) and it applies to the item. An item in another file format than every reference
+//! gets REFERENCE_FORMAT_DIFFERS {n, item, reference} (info), and only the properties both formats can hold are
+//! compared: a conversion changes the format, so the format alone is no inconsistency. Results: REFERENCE_INCONSISTENT {n, differences}
+//! ("property: item X vs reference Y", joined by "; ") or REFERENCE_CONSISTENT {n, compared} (the properties
+//! that agree); both also say how many properties vary and how many references are in another format, because
+//! "consistent" says little when most properties were not compared. A damaged reference must not get here: what
+//! it lacks would make properties "vary" (`unusable`). Limits (Mullan, Riess & Freiling, DFRWS EU 2019): settings, firmware and apps
 //! change these properties on the same device, and many devices share them; a difference does not exclude the
 //! device and agreement does not prove it. Huffman tables are weakly discriminative.
 
@@ -167,7 +172,8 @@ fn show(name: &str, v: &str, other: &str) -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReferenceRow {
     pub property: String,
-    /// "consistent", "inconsistent", "varies" (the references disagree among themselves: not compared) or
+    /// "consistent", "inconsistent", "other_format" (the format row, when the item is in another format than
+    /// every reference), "varies" (the references disagree among themselves: not compared) or
     /// "not_applicable" (the property does not apply to the item or to the references).
     pub status: String,
     /// The item's value and the reference value(s), shortened as in the finding text.
@@ -177,16 +183,92 @@ pub struct ReferenceRow {
     pub per_reference: Vec<String>,
 }
 
+/// How the oddities of a complete HEIF file begin. Any other anomaly, also one added later, means that a part of the
+/// file is missing or was not read.
+const HEIF_COMPLETE: [&str; 6] = [
+    "the primary item is marked hidden",
+    "the meta handler is ",
+    "the grid output is ",
+    "grid tiles differ in size ",
+    "the thumbnail item ",
+    "item extents overlap ",
+];
+
+/// Whether every anomaly in `problems` (joined with "; ") is an oddity of a complete file.
+fn heif_is_complete(problems: &str) -> bool {
+    let mut parts = problems.split("; ");
+    while let Some(part) = parts.next() {
+        if !HEIF_COMPLETE.iter().any(|t| part.starts_with(t)) {
+            return false;
+        }
+        if part.starts_with("grid tiles differ in size ") {
+            parts.next(); // this text has a "; " of its own
+        }
+    }
+    true
+}
+
+/// Why an image cannot serve as a reference: its missing parts would make properties of the set "vary", or be
+/// "absent in both", and so hide real differences.
+pub fn unusable(p: &ParsedImage) -> Option<String> {
+    // The parsers keep damage as texts; `metadata` turns them into the signal every item gets.
+    let damage = crate::parse::signals::metadata(p)
+        .into_iter()
+        .chain(p.signals.iter().cloned())
+        .find(|s| match s.code.as_str() {
+            "FILE_STRUCTURE_DAMAGED" => true,
+            "HEIF_STRUCTURE_ANOMALY" => s
+                .params
+                .get("problems")
+                .is_none_or(|p| !heif_is_complete(p)),
+            _ => false,
+        });
+    if let Some(s) = damage {
+        return Some(s.params.get("problems").cloned().unwrap_or_default());
+    }
+    // A whole EXIF block that cannot be read, not one odd tag in it.
+    if let Some(e) = p.metadata.problems.iter().find(|e| {
+        (e.starts_with("EXIF (") && e.contains("could not be read"))
+            || e.starts_with("HEIF: the Exif item")
+    }) {
+        return Some(e.clone());
+    }
+    (p.width == 0 || p.height == 0).then(|| "no image size".to_string())
+}
+
+/// The references the item is compared with: those in its file format, or all of them when there is none.
+pub fn compared_with<'a>(
+    item: &ParsedImage,
+    references: &'a [ParsedImage],
+) -> Vec<&'a ParsedImage> {
+    let same: Vec<_> = references
+        .iter()
+        .filter(|r| r.format == item.format)
+        .collect();
+    if same.is_empty() {
+        references.iter().collect()
+    } else {
+        same
+    }
+}
+
 /// Every property, compared as described in the module documentation. Empty without references.
 pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow> {
     if references.is_empty() {
         return vec![];
     }
     let mine = properties(item);
-    let refs: Vec<_> = references.iter().map(properties).collect();
+    let all: Vec<_> = references.iter().map(properties).collect();
+    let references = compared_with(item, references);
+    let refs: Vec<_> = references.iter().map(|r| properties(r)).collect();
+    let other_format = references.iter().all(|r| r.format != item.format);
+    // Across formats, two EXIF thumbnails compare; the thumbnail of a HEIF file is an image item instead, and a
+    // conversion may leave the thumbnail out.
+    let heif = |p: &ParsedImage| p.heif.is_some();
+    let any_heif = heif(item) || references.iter().any(|r| heif(r));
     let mut rows = Vec::new();
     for (k, (name, value)) in mine.iter().enumerate() {
-        let per_reference: Vec<String> = refs
+        let per_reference: Vec<String> = all
             .iter()
             .map(|r| {
                 let v = r[k].1.clone().unwrap_or_else(|| "\u{2014}".into());
@@ -210,6 +292,26 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
             ));
             continue;
         };
+        if other_format && *name == "format" {
+            let mut formats: Vec<&str> = references.iter().map(|r| r.format.name()).collect();
+            formats.sort_unstable();
+            formats.dedup();
+            rows.push(row("other_format", value.clone(), formats.join(", ")));
+            continue;
+        }
+        if other_format
+            && *name == "thumbnail"
+            && (any_heif
+                || value == "none"
+                || refs.iter().any(|r| r[k].1.as_deref() == Some("none")))
+        {
+            rows.push(row(
+                "not_applicable",
+                show(name, value, rv),
+                show(name, rv, value),
+            ));
+            continue;
+        }
         if !refs.iter().all(|r| r[k].1.as_ref() == Some(rv)) {
             let mut seen: Vec<String> = Vec::new();
             for r in &refs {
@@ -238,13 +340,21 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
 }
 
 pub fn compare(item: &ParsedImage, references: &[ParsedImage]) -> Vec<Signal> {
-    let n = references.len();
+    let n = compared_with(item, references).len();
     let rows = table(item, references);
-    let agree: Vec<&str> = rows
+    let agree: Vec<String> = rows
         .iter()
         .filter(|r| r.status == "consistent")
-        .map(|r| r.property.as_str())
+        .map(|r| match r.item.as_str() {
+            "none" | "absent" => format!("{} (absent in both)", r.property),
+            _ => r.property.clone(),
+        })
         .collect();
+    let varies = rows.iter().filter(|r| r.status == "varies").count();
+    let limits = |s: Signal| {
+        s.with("varies", varies.to_string())
+            .with("set_aside", (references.len() - n).to_string())
+    };
     let differ: Vec<String> = rows
         .iter()
         .filter(|r| r.status == "inconsistent")
@@ -255,24 +365,33 @@ pub fn compare(item: &ParsedImage, references: &[ParsedImage]) -> Vec<Signal> {
             )
         })
         .collect();
-    // One finding per item about the reference set: inconsistent when any compared property differs,
+    let mut signals: Vec<Signal> = rows
+        .iter()
+        .filter(|r| r.status == "other_format")
+        .map(|r| {
+            Signal::new("REFERENCE_FORMAT_DIFFERS", "info")
+                .with("n", n.to_string())
+                .with("item", r.item.clone())
+                .with("reference", r.reference.clone())
+        })
+        .collect();
+    // One result per item about the reference set: inconsistent when any compared property differs,
     // otherwise consistent; the per-property table (`table`) goes into the report.
     if !differ.is_empty() {
-        vec![
+        signals.push(limits(
             Signal::new("REFERENCE_INCONSISTENT", "medium")
                 .with("n", n.to_string())
                 .with("differences", differ.join("; "))
                 .with("agreeing", agree.len().to_string()),
-        ]
+        ));
     } else if !agree.is_empty() {
-        vec![
+        signals.push(limits(
             Signal::new("REFERENCE_CONSISTENT", "info")
                 .with("n", n.to_string())
                 .with("compared", agree.join(", ")),
-        ]
-    } else {
-        vec![]
+        ));
     }
+    signals
 }
 
 #[cfg(test)]
@@ -379,6 +498,163 @@ mod tests {
         let mk = t.iter().find(|r| r.property == "MakerNote").unwrap();
         assert_eq!(mk.status, "consistent");
         assert_eq!(mk.per_reference, ["present", "present"]);
+    }
+
+    #[test]
+    fn another_format_alone_is_information() {
+        let refs = [img(92, 4000, 3000, &["Make"], "4:2:0")];
+        let mut png = img(92, 4000, 3000, &["Make"], "4:2:0");
+        png.format = Format::Png;
+        png.jpeg = None;
+        png.thumbnail = Some(vec![0; 4]);
+        let codes = |p: &ParsedImage| -> Vec<String> {
+            compare(p, &refs)
+                .iter()
+                .map(|s| s.code.to_string())
+                .collect()
+        };
+        assert_eq!(
+            codes(&png),
+            ["REFERENCE_FORMAT_DIFFERS", "REFERENCE_CONSISTENT"]
+        );
+        let s = compare(&png, &refs);
+        assert_eq!(s[0].severity.to_string(), "info");
+        assert_eq!(
+            (
+                s[0].params["item"].as_str(),
+                s[0].params["reference"].as_str()
+            ),
+            (Format::Png.name(), Format::Jpeg.name())
+        );
+        for (row, status) in [
+            ("format", "other_format"),
+            ("quantization tables", "not_applicable"),
+            ("thumbnail", "not_applicable"),
+            ("resolution", "consistent"),
+        ] {
+            let t = table(&png, &refs);
+            assert_eq!(t.iter().find(|r| r.property == row).unwrap().status, status);
+        }
+        // References in two formats, neither of them the item's.
+        let mut webp = png.clone();
+        webp.format = Format::Webp;
+        let mixed = [refs[0].clone(), webp];
+        let s = compare(&png, &mixed);
+        assert_eq!(s[0].code, "REFERENCE_FORMAT_DIFFERS");
+        assert_eq!(
+            s[0].params["reference"],
+            format!("{}, {}", Format::Jpeg.name(), Format::Webp.name())
+        );
+        // Two EXIF thumbnails still compare.
+        let mut with_thumbnail = refs[0].clone();
+        with_thumbnail.thumbnail = Some(vec![]);
+        let t = table(&png, &[with_thumbnail]);
+        let row = t.iter().find(|r| r.property == "thumbnail").unwrap();
+        assert_eq!(row.status, "consistent");
+        // A property both formats can hold is still compared.
+        png.width = 1000;
+        assert_eq!(
+            codes(&png),
+            ["REFERENCE_FORMAT_DIFFERS", "REFERENCE_INCONSISTENT"]
+        );
+        let d = &compare(&png, &refs)[1].params["differences"];
+        assert!(
+            d.contains("resolution") && !d.contains("format:") && !d.contains("thumbnail"),
+            "{d}"
+        );
+    }
+
+    #[test]
+    fn a_reference_in_another_format_hides_nothing_in_any_order() {
+        let jpeg = img(92, 4000, 3000, &["Make"], "4:2:0");
+        let mut png = img(92, 1080, 2400, &[], "4:2:0");
+        png.format = Format::Png;
+        png.jpeg = None;
+        let item = img(70, 4000, 3000, &[], "4:4:4");
+        let alone = compare(&item, std::slice::from_ref(&jpeg));
+        for refs in [[jpeg.clone(), png.clone()], [png.clone(), jpeg.clone()]] {
+            let s = compare(&item, &refs);
+            assert_eq!(s.len(), 1);
+            assert_eq!(s[0].code, "REFERENCE_INCONSISTENT");
+            assert_eq!(s[0].params["differences"], alone[0].params["differences"]);
+            assert_eq!(
+                (s[0].params["n"].as_str(), s[0].params["set_aside"].as_str()),
+                ("1", "1")
+            );
+            // The table still shows every reference.
+            assert_eq!(table(&item, &refs)[0].per_reference.len(), 2);
+        }
+    }
+
+    #[test]
+    fn a_damaged_or_empty_image_is_no_reference() {
+        let mut p = img(92, 4000, 3000, &[], "4:2:0");
+        assert_eq!(unusable(&p), None);
+        let cut = "JPEG structure: the file ends without an EOI marker";
+        p.metadata.problems.push(cut.into());
+        assert_eq!(unusable(&p).as_deref(), Some(cut));
+        p.metadata.problems = vec!["EXIF: an unreadable tag".into()];
+        assert_eq!(unusable(&p), None);
+        p.signals = vec![
+            Signal::new("HEIF_STRUCTURE_ANOMALY", "low")
+                .with("problems", "the primary item is marked hidden"),
+        ];
+        assert_eq!(unusable(&p), None, "an oddity of a complete file");
+        p.signals = vec![Signal::new("HEIF_STRUCTURE_ANOMALY", "low").with(
+            "problems",
+            "an extent of item 1 (9 bytes at offset 9) lies beyond the end of the file",
+        )];
+        assert!(unusable(&p).is_some());
+        p.signals.clear();
+        p.metadata.problems = vec!["EXIF (APP1) could not be read: bad TIFF header".into()];
+        assert!(
+            unusable(&p).is_some(),
+            "no EXIF is not the same as unreadable EXIF"
+        );
+        p.metadata.problems =
+            vec!["HEIF: the Exif item 3 is too short or its offset is invalid".into()];
+        assert!(unusable(&p).is_some(), "the same in a HEIF file");
+        p.metadata.problems.clear();
+        p.signals = vec![
+            Signal::new("HEIF_STRUCTURE_ANOMALY", "low")
+                .with("problems", "iloc version 7 is not supported"),
+        ];
+        assert!(unusable(&p).is_some(), "nothing in the file was located");
+        p.metadata.problems.clear();
+        p.signals.clear();
+        p.width = 0;
+        assert!(unusable(&p).is_some());
+    }
+
+    /// `unusable` reads the texts of the parsers: rewording one there must fail here.
+    #[test]
+    fn the_damage_texts_are_those_of_the_parsers() {
+        let heif = include_str!("../parse/heif.rs");
+        let meta = include_str!("../parse/meta.rs");
+        for text in HEIF_COMPLETE {
+            assert!(heif.contains(&format!("\"{text}")), "{text}");
+        }
+        let tiles = "grid tiles differ in size (first tile 512×512; item 4 is 256×512)";
+        assert!(heif.contains("(first tile {tw}×{th}; {})"));
+        assert!(heif_is_complete(tiles));
+        assert!(heif_is_complete(&format!(
+            "{tiles}; item extents overlap (items 2, 3)"
+        )));
+        for missing in [
+            "too many boxes",
+            "the first box is not ftyp",
+            "the meta box has no hdlr",
+            "the grid has 2×2 cells but references 3 tiles",
+            "a text that no list knows",
+        ] {
+            assert!(!heif_is_complete(missing), "{missing}");
+            assert!(
+                !heif_is_complete(&format!("{tiles}; {missing}")),
+                "{missing}"
+            );
+        }
+        assert!(heif.contains("\"HEIF: the Exif item {} is too short"));
+        assert!(meta.contains("\"EXIF ({origin}) could not be read: {e}\""));
     }
 
     #[test]

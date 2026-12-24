@@ -255,10 +255,12 @@ Options:
           Example: --max-pixels 25000000
 
       --reference <FILE>
-          Reference image (a known original from the claimed device) to compare every item with.
-          Repeat for several. Read-only; its SHA-256 is recorded. Each property is compared only
-          when
-          all references agree on it (REFERENCE_CONSISTENT / REFERENCE_INCONSISTENT).
+          Reference image (a known original from the claimed device) to compare every item
+          with. Repeat for several. Read-only; its SHA-256 is recorded. An item is compared
+          with the references in its own file format, or with all of them when there is none
+          (REFERENCE_FORMAT_DIFFERS), on each property those references agree on
+          (REFERENCE_CONSISTENT / REFERENCE_INCONSISTENT). A reference that is damaged or
+          cannot be read is left out (REFERENCE_NOT_READ).
           Default: none
           Example: --reference ref/IMG_0040.jpg --reference ref/IMG_0041.jpg
 

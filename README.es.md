@@ -78,7 +78,7 @@ Las tasas de error de los análisis **todavía no se han medido** en un corpus d
 | Fantasmas JPEG (`--maps ghosts`) | JPEG ≤ 24 MP | Nuevo guardado a q 50–90 (Farid 2009) | `JPEG_GHOST_REGION` |
 | Copia-desplazamiento | JPEG, PNG, WebP | Rasgos DCT de bloques 16×16, ordenación lexicográfica, votación por vector de desplazamiento (Fridrich et al.) | `COPY_MOVE_CANDIDATE` |
 | Miniatura | con miniatura EXIF | Vista previa incrustada frente a la imagen principal redimensionada | `THUMBNAIL_MISMATCH` |
-| Imágenes de referencia (`--reference`) | todos | Tablas, marcadores, conjunto de etiquetas EXIF, miniatura, resolución, ICC, submuestreo, chunks PNG, ítems HEIF frente a originales conocidos | `REFERENCE_CONSISTENT`, `REFERENCE_INCONSISTENT` |
+| Imágenes de referencia (`--reference`) | todos | Tablas, marcadores, conjunto de etiquetas EXIF, miniatura, resolución, ICC, submuestreo, chunks PNG, ítems HEIF frente a originales conocidos | `REFERENCE_CONSISTENT`, `REFERENCE_INCONSISTENT`, `REFERENCE_FORMAT_DIFFERS` |
 
 Cómo funciona cada uno, con parámetros exactos y referencias: [docs/theory.md](docs/theory.md) (en inglés).
 

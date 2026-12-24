@@ -28,7 +28,7 @@ says "This PDF is not digitally signed". Every report file's digest is recorded 
 | --- | --- | --- |
 | Reader | Examiner, lawyer, opposing expert | Client |
 | Findings | Code, severity, parameters, **what it shows / what it does not prove** | Title and plain sentence |
-| Image details | Every section below, with parameters and digests | "What the checks looked at": format, size, camera and software named in the metadata, capture date, number of maps, reference comparison counts ("8 properties consistent, 4 inconsistent. This neither proves nor excludes that device.") |
+| Image details | Every section below, with parameters and digests | "What the checks looked at": format, size, camera and software named in the metadata, capture date, number of maps, reference comparison counts ("8 properties consistent, 4 inconsistent; 0 not compared because the reference images differ among themselves. This neither proves nor excludes that device.") |
 | Hashes | All digests | Primary digest ("Digital fingerprint") |
 | Method, audit entries, limitations | Yes | "What we did"; "Recommended next step" |
 
@@ -159,6 +159,8 @@ Every code with its severity as emitted by the code of this commit and its title
 | `COPY_MOVE_CANDIDATE` | high | Possible copied-and-moved region |
 | `REFERENCE_INCONSISTENT` | medium | Inconsistent with the reference set |
 | `REFERENCE_CONSISTENT` | info | Consistent with the reference set |
+| `REFERENCE_FORMAT_DIFFERS` | info | File format differs from the reference set |
+| `REFERENCE_NOT_READ` | low | Reference image not used |
 | `HEIC_PIXELS_NOT_DECODED` | info | HEIC pixels not analysed |
 | `PIXELS_NOT_DECODED` | low | Pixels could not be decoded |
 | `ANALYSIS_SKIPPED_SIZE_CAP` | info | Analysis skipped for size |

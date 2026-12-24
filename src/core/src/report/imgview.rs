@@ -289,7 +289,7 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
     }
     let n = or_dash(str_of(&t["n"]));
     let names: Vec<String> = arr(&t["references"]).iter().filter_map(str_of).collect();
-    let (mut ok, mut bad) = (0, 0);
+    let (mut ok, mut bad, mut varies) = (0, 0, 0);
     let rows: Vec<Value> = arr(&t["rows"])
         .iter()
         .map(|r| {
@@ -297,12 +297,14 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
             match status {
                 "consistent" => ok += 1,
                 "inconsistent" => bad += 1,
+                "varies" => varies += 1,
                 _ => {}
             }
             let result = match status {
                 "consistent" => with(c, "ref_consistent", &[("n", n.clone())]),
                 "inconsistent" => with(c, "ref_inconsistent", &[("n", n.clone())]),
                 "varies" => c.label("ref_varies"),
+                "other_format" => c.label("ref_other_format"),
                 _ => c.label("ref_not_applicable"),
             };
             let each: Vec<String> = arr(&r["per_reference"])
@@ -326,12 +328,16 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
         .map(|r| {
             let path = or_dash(str_of(&r["path"]));
             let name = path.rsplit(['/', '\\']).next().unwrap_or(&path).to_string();
-            kv(name, or_dash(str_of(&r["sha256"])))
+            let mut value = or_dash(str_of(&r["sha256"]));
+            if r["status"] == "error" {
+                value = format!("{value} ({})", c.label("ref_not_used"));
+            }
+            kv(name, value)
         })
         .collect();
     json!({
-        "summary": with(c, "ref_summary", &[("n", n.clone()), ("c", ok.to_string()), ("i", bad.to_string())]),
-        "plain": with(c, "plain_reference", &[("n", n), ("c", ok.to_string()), ("i", bad.to_string())]),
+        "summary": with(c, "ref_summary", &[("n", n.clone()), ("c", ok.to_string()), ("i", bad.to_string()), ("v", varies.to_string())]),
+        "plain": with(c, "plain_reference", &[("n", n), ("c", ok.to_string()), ("i", bad.to_string()), ("v", varies.to_string())]),
         "rows": rows,
         "files": files,
     })

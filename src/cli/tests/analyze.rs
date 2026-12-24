@@ -233,6 +233,59 @@ fn invalid_domain_values_are_usage_errors() {
 }
 
 #[test]
+fn a_reference_that_cannot_be_read_is_reported() {
+    let d = tempfile::tempdir().unwrap();
+    let ev = evidence(&["no-metadata.jpg"]);
+    let [good, second] = refs();
+    let bad = d.path().join("damaged.jpg");
+    std::fs::write(&bad, "not an image").unwrap();
+    // A copy cut short still parses in part: it must not make the item look consistent.
+    let cut = d.path().join("damaged.jpg.part.jpg");
+    let whole = std::fs::read(&second).unwrap();
+    std::fs::write(&cut, &whole[..3000]).unwrap();
+    // Cut inside the image data: the size and the metadata are still there.
+    let late = d.path().join("damaged.jpg.late.jpg");
+    std::fs::write(&late, &whole[..whole.len() - whole.len() / 4]).unwrap();
+    for (references, compared) in [
+        (vec![&good, &bad], true),
+        (vec![&good, &cut], true),
+        (vec![&good, &late], true),
+        (vec![&bad], false),
+        (vec![&cut], false),
+        (vec![&late], false),
+    ] {
+        let out = tempfile::tempdir().unwrap();
+        let mut c = bin(d.path());
+        c.args(["analyze", "-i"]).arg(ev.path());
+        for r in &references {
+            c.arg("--reference").arg(r);
+        }
+        c.args([
+            "--maps",
+            "none",
+            "--copy-move",
+            "off",
+            "--progress",
+            "none",
+            "-o",
+        ])
+        .arg(out.path())
+        .assert()
+        .code(0);
+        let items = only_dir(&out.path().join("reports")).join("items");
+        let tech = json(&items.join("00001-no-metadata.jpg/technical.json"));
+        let c = codes(&tech);
+        assert!(c.contains(&"REFERENCE_NOT_READ".to_string()), "{c:?}");
+        assert_eq!(
+            c.contains(&"REFERENCE_INCONSISTENT".to_string()),
+            compared,
+            "{c:?}"
+        );
+        assert!(tech.to_string().contains("damaged.jpg"));
+    }
+}
+
+#[test]
 fn domain_options_reach_the_analysis_and_flagged_skips_ok_items() {
     let d = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
@@ -271,7 +324,7 @@ fn domain_options_reach_the_analysis_and_flagged_skips_ok_items() {
         .arg("-o")
         .arg(out.path())
         .assert()
-        .code(0);
+        .code(3); // the edited photo keeps its old thumbnail: THUMBNAIL_MISMATCH (high)
     let reports = only_dir(&out.path().join("reports"));
     let logs = only_dir(&out.path().join("logs"));
     let stats = json(&reports.join("statistics.json"));
@@ -784,7 +837,7 @@ fn fingerprints_learn_then_analyze_matches_the_device() {
         ])
         .arg(out.path())
         .assert()
-        .code(0);
+        .code(3); // the edited photo keeps its old thumbnail: THUMBNAIL_MISMATCH (high)
     let items = only_dir(&out.path().join("reports")).join("items");
     let cam = json(&items.join("00001-camera-original.jpg/technical.json"));
     let c = codes(&cam);

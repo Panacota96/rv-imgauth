@@ -15,6 +15,7 @@
       "PIXELS_NOT_DECODED",
       "PNG_CHUNK_ORDER_INVALID",
       "PNG_PRIVATE_CHUNKS",
+      "REFERENCE_FORMAT_DIFFERS",
       "REFERENCE_INCONSISTENT"
     ],
     "camera-original.jpg": [
@@ -38,12 +39,14 @@
       "QT_STANDARD_IJG",
       "QT_UNKNOWN",
       "REFERENCE_INCONSISTENT",
+      "THUMBNAIL_MISMATCH",
       "XMP_EDIT_HISTORY"
     ],
     "iphone-like.heic": [
       "HEIC_PIXELS_NOT_DECODED",
       "HEIF_STRUCTURE_ANOMALY",
       "HEIF_UNREFERENCED_DATA",
+      "REFERENCE_FORMAT_DIFFERS",
       "REFERENCE_INCONSISTENT"
     ],
     "no-metadata.jpg": [
@@ -56,6 +59,7 @@
     ],
     "photo.webp": [
       "PIXELS_NOT_DECODED",
+      "REFERENCE_FORMAT_DIFFERS",
       "REFERENCE_INCONSISTENT",
       "WEBP_FLAGS_MISMATCH"
     ],
@@ -121,6 +125,7 @@
       "ELA_NOT_APPLICABLE",
       "METADATA_DATES_INCONSISTENT",
       "NOISE_INCONSISTENCY_MAP",
+      "REFERENCE_FORMAT_DIFFERS",
       "REFERENCE_INCONSISTENT"
     ]
   }

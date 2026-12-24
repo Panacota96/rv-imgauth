@@ -76,7 +76,7 @@ Error rates of the analyses have **not yet been measured** on a validation corpu
 | JPEG ghosts (`--maps ghosts`) | JPEG ≤ 24 MP | Re-save at q 50–90 (Farid 2009) | `JPEG_GHOST_REGION` |
 | Copy-move | JPEG, PNG, WebP | 16×16 block DCT features, lexicographic sort, shift-vector voting (Fridrich et al.) | `COPY_MOVE_CANDIDATE` |
 | Thumbnail | with EXIF thumbnail | Embedded preview vs resized main image | `THUMBNAIL_MISMATCH` |
-| Reference images (`--reference`) | all | Tables, markers, EXIF tag set, thumbnail, resolution, ICC, subsampling, PNG chunks, HEIF items vs known originals | `REFERENCE_CONSISTENT`, `REFERENCE_INCONSISTENT` |
+| Reference images (`--reference`) | all | Tables, markers, EXIF tag set, thumbnail, resolution, ICC, subsampling, PNG chunks, HEIF items vs known originals | `REFERENCE_CONSISTENT`, `REFERENCE_INCONSISTENT`, `REFERENCE_FORMAT_DIFFERS` |
 
 How each one works, with exact parameters and references: [docs/theory.md](docs/theory.md).
 
