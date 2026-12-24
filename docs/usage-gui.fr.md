@@ -51,7 +51,7 @@ flowchart TD
 | **4. Rapports** | Langue des rapports (English, Español, Français ou les trois), dossier de sortie (verrouillé sur le dossier de l'affaire s'il y en a un), expert, référence du dossier. |
 | **5. Confiance** | *Fiche de possession* (Colombie / France), *Horodatage de confiance* (activé par défaut), certificat de signature et son mot de passe (en mémoire seulement, jamais journalisé). |
 | **Langue de l'interface** | Sélecteur en haut à droite ; indépendant de la langue des rapports. |
-| **Lancer l'analyse / Annuler** | Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Pendant l’analyse, l’application ignore les fichiers déposés sur la fenêtre et affiche un avis. La liste des éléments de preuve reste inchangée. Le bouton devient *Annuler*. |
+| **Lancer l'analyse / Annuler** | Au lancement de l'analyse, l'application copie la liste des éléments de preuve et les paramètres. Les commandes sont désactivées pendant l'exécution. Pendant l’analyse, l’application ignore les fichiers déposés sur la fenêtre et affiche un avis. La liste des éléments de preuve reste inchangée. Le bouton devient *Annuler*. Fermer la fenêtre pendant une exécution l'annule aussi : la fenêtre reste ouverte jusqu'à ce que les rapports partiels et le journal d'audit soient complets (une demande d'horodatage en cours peut prendre jusqu'à 15 secondes, et un fichier sur un stockage qui ne répond pas, davantage). Si l'exécution elle-même échoue ou si le journal de l'affaire ne peut pas être complété, l'erreur s'affiche et il faut refermer la fenêtre. |
 | **Progression** | Barre selon les octets, fichiers traités / total, temps écoulé et temps restant estimé ; le fichier en cours. Pendant une entrée : *Entrée (RV HashInv) : n/N fichiers*. |
 | **Résultat** | Nombre par gravité, **Ouvrir le rapport**, **Ouvrir le dossier des journaux**, **Ouvrir le rapport d'empreintes** (après une entrée) et le tableau **Résultats** : fichier, état (ok / attention / problème), nombre de constatations avec la gravité la plus élevée, nombre de cartes, identifiant de l'élément dans une affaire, et **Voir l'image**. |
 
@@ -145,6 +145,7 @@ heure :
 | Ouverte par RV Hub avec `--case-dir` | `ui_case_dir_from_launcher`, `ui_case_dir_changed` (ou `ui_launch_argument_ignored`) |
 | Lancer | `ui_start_clicked` (réglages finaux, toutes les options) |
 | Annuler | `item_cancelled`, `run_cancelled` |
+| Fermer la fenêtre pendant une exécution | `run_cancelled` si des fichiers étaient encore en cours de traitement, puis `run_finished` |
 | Après l'exécution : cartes consultées | `ui_map_viewed` dans le `review.jsonl` de l'exécution |
 
 Les messages de validation avant une exécution ne sont pas journalisés (pas encore d'exécution, ni de journal).

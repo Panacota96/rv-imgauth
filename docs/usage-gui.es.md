@@ -51,7 +51,7 @@ flowchart TD
 | **4. Informes** | Idioma de los informes (English, Español, Français o los tres), carpeta de salida (bloqueada en la carpeta del caso cuando hay una), perito, ID del caso. |
 | **5. Confianza** | *Formato de custodia* (Colombia / Francia), *Sello de tiempo confiable* (activado por defecto), certificado de firma y su contraseña (solo en memoria, nunca se registra). |
 | **Idioma de la interfaz** | Selector arriba a la derecha; independiente del idioma de los informes. |
-| **Iniciar revisión / Cancelar** | Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Durante la ejecución, la aplicación ignora los archivos que se sueltan en la ventana y muestra un aviso. La lista de evidencias no cambia. El botón pasa a ser *Cancelar*. |
+| **Iniciar revisión / Cancelar** | Iniciar revisión toma una instantánea de la lista de evidencias y los ajustes. Los controles se desactivan durante la ejecución. Durante la ejecución, la aplicación ignora los archivos que se sueltan en la ventana y muestra un aviso. La lista de evidencias no cambia. El botón pasa a ser *Cancelar*. Cerrar la ventana durante una ejecución también la cancela: la ventana sigue abierta hasta completar los informes parciales y el registro de auditoría (una solicitud de sello de tiempo pendiente puede tardar hasta 15 segundos, y un archivo en un almacenamiento que no responde, más). Si la propia ejecución falla o no se puede completar el registro del caso, se muestra el error y hay que cerrar la ventana otra vez. |
 | **Progreso** | Barra por bytes, archivos hechos / total, tiempo transcurrido y tiempo restante estimado; el archivo actual. Durante una recepción: *Ingreso (RV HashInv): n/N archivos*. |
 | **Resultado** | Conteos por severidad, **Abrir informe**, **Abrir carpeta de logs**, **Abrir informe de hashes** (tras una recepción) y la tabla **Resultados**: archivo, estado (ok / atención / problema), número de hallazgos con la severidad más alta, número de mapas, ID de evidencia en un caso, y **Ver imagen**. |
 
@@ -145,6 +145,7 @@ su hora:
 | Abierta por RV Hub con `--case-dir` | `ui_case_dir_from_launcher`, `ui_case_dir_changed` (o `ui_launch_argument_ignored`) |
 | Iniciar | `ui_start_clicked` (ajustes finales, todas las opciones) |
 | Cancelar | `item_cancelled`, `run_cancelled` |
+| Cerrar la ventana durante una ejecución | `run_cancelled` si aún se procesaban archivos, y después `run_finished` |
 | Tras la ejecución: mapas vistos | `ui_map_viewed` en el `review.jsonl` de la ejecución |
 
 Los mensajes de validación anteriores a una ejecución no se registran (todavía no hay ejecución ni log).
