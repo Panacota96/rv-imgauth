@@ -185,7 +185,7 @@ pub struct ReferenceRow {
 
 /// What a HEIF anomaly says when a part of the file is missing. The others are oddities of a complete file, such as
 /// a thumbnail with another aspect ratio.
-const HEIF_PART_MISSING: [&str; 7] = [
+const HEIF_PART_MISSING: [&str; 11] = [
     "beyond the end of the file",
     "truncated",
     "not declared",
@@ -193,6 +193,10 @@ const HEIF_PART_MISSING: [&str; 7] = [
     "no idat box",
     "not resolved",
     "could not be read",
+    "is not supported",
+    "but references",
+    "too many boxes",
+    "point outside the file",
 ];
 
 /// Why an image cannot serve as a reference: its missing parts would make properties of the set "vary", or be
@@ -214,12 +218,10 @@ pub fn unusable(p: &ParsedImage) -> Option<String> {
         return Some(s.params.get("problems").cloned().unwrap_or_default());
     }
     // A whole EXIF block that cannot be read, not one odd tag in it.
-    if let Some(e) = p
-        .metadata
-        .problems
-        .iter()
-        .find(|e| e.starts_with("EXIF (") && e.contains("could not be read"))
-    {
+    if let Some(e) = p.metadata.problems.iter().find(|e| {
+        (e.starts_with("EXIF (") && e.contains("could not be read"))
+            || e.starts_with("HEIF: the Exif item")
+    }) {
         return Some(e.clone());
     }
     (p.width == 0 || p.height == 0).then(|| "no image size".to_string())
@@ -600,10 +602,31 @@ mod tests {
             unusable(&p).is_some(),
             "no EXIF is not the same as unreadable EXIF"
         );
+        p.metadata.problems =
+            vec!["HEIF: the Exif item 3 is too short or its offset is invalid".into()];
+        assert!(unusable(&p).is_some(), "the same in a HEIF file");
+        p.metadata.problems.clear();
+        p.signals = vec![
+            Signal::new("HEIF_STRUCTURE_ANOMALY", "low")
+                .with("problems", "iloc version 7 is not supported"),
+        ];
+        assert!(unusable(&p).is_some(), "nothing in the file was located");
         p.metadata.problems.clear();
         p.signals.clear();
         p.width = 0;
         assert!(unusable(&p).is_some());
+    }
+
+    /// `unusable` reads the texts of the parsers: rewording one there must fail here.
+    #[test]
+    fn the_damage_texts_are_those_of_the_parsers() {
+        let heif = include_str!("../parse/heif.rs");
+        let meta = include_str!("../parse/meta.rs");
+        for text in HEIF_PART_MISSING {
+            assert!(heif.contains(text), "{text}");
+        }
+        assert!(heif.contains("\"HEIF: the Exif item {} is too short"));
+        assert!(meta.contains("\"EXIF ({origin}) could not be read: {e}\""));
     }
 
     #[test]
