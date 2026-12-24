@@ -625,9 +625,12 @@ struct AnalyzeArgs {
     #[arg(long, value_name = "N", default_value_t = 100_000_000, value_parser = clap::value_parser!(u64).range(1_000_000..=rv_imgauth_img::analysis::pixels::MAX_PIXELS), verbatim_doc_comment, hide_default_value = true)]
     max_pixels: u64,
 
-    /// Reference image (a known original from the claimed device) to compare every item with.
-    /// Repeat for several. Read-only; its SHA-256 is recorded. Each property is compared only when
-    /// all references agree on it (REFERENCE_CONSISTENT / REFERENCE_INCONSISTENT).
+    /// Reference image (a known original from the claimed device) to compare every item
+    /// with. Repeat for several. Read-only; its SHA-256 is recorded. An item is compared
+    /// with the references in its own file format, or with all of them when there is none
+    /// (REFERENCE_FORMAT_DIFFERS), on each property those references agree on
+    /// (REFERENCE_CONSISTENT / REFERENCE_INCONSISTENT). A reference that is damaged or
+    /// cannot be read is left out (REFERENCE_NOT_READ).
     /// Default: none
     /// Example: --reference ref/IMG_0040.jpg --reference ref/IMG_0041.jpg
     #[arg(long = "reference", value_name = "FILE", verbatim_doc_comment)]

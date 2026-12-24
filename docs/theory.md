@@ -672,13 +672,17 @@ sequence (names only); EXIF tag set of IFD0 and Exif; EXIF tag count; MakerNote 
 size; resolution and aspect (orientation-insensitive); ICC profile hash; chroma subsampling; PNG chunk sequence
 (consecutive IDAT collapsed); HEIF item types.
 
-A property is compared only when **all references share the same value** and it applies to the item. Result per
-item: `REFERENCE_INCONSISTENT {n, differences, agreeing}` (medium) when any compared property differs, otherwise
-`REFERENCE_CONSISTENT {n, compared}` (info); the per-property table (`consistent`, `inconsistent`, `other_format`,
-`varies`, `not_applicable`) is in the technical report. An item in another file format than the references adds
+The item is compared with the references in its own file format when there are any, otherwise with all of them.
+A property is compared only when **all those references share the same value** and it applies to the item. Result per
+item: `REFERENCE_INCONSISTENT {n, differences, agreeing, varies, set_aside}` (medium) when any compared property differs, otherwise
+`REFERENCE_CONSISTENT {n, compared, varies, set_aside}` (info), where `varies` counts the properties not
+compared because the references differ, and `set_aside` the references in another format; the per-property table (`consistent`, `inconsistent`, `other_format`,
+`varies`, `not_applicable`) is in the technical report. An item in another file format than every reference adds
 `REFERENCE_FORMAT_DIFFERS {n, item, reference}` (info), and only the properties both formats can hold are compared
 (EXIF, MakerNote, resolution, aspect, ICC, and the size of two EXIF thumbnails): the format alone is never an inconsistency.
-A reference that cannot be read is left out and named in `REFERENCE_NOT_READ {count, total, files}` (low). Limits (Mullan et al. 2019): settings, firmware and apps change these
+A reference that cannot be read, has a damaged structure (truncated, for example) or has no image size is left out and
+named in `REFERENCE_NOT_READ {count, total, files}` (low): what it lacks would hide real differences.
+Limits (Mullan et al. 2019): settings, firmware and apps change these
 properties on one device and many devices share them. Huffman tables are weakly discriminative. PRNU (sensor
 noise, Lukáš, Fridrich & Goljan 2006) is not implemented.
 

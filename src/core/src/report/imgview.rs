@@ -327,7 +327,11 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
         .map(|r| {
             let path = or_dash(str_of(&r["path"]));
             let name = path.rsplit(['/', '\\']).next().unwrap_or(&path).to_string();
-            kv(name, or_dash(str_of(&r["sha256"])))
+            let mut value = or_dash(str_of(&r["sha256"]));
+            if r["status"] == "error" {
+                value = format!("{value} ({})", c.label("ref_not_used"));
+            }
+            kv(name, value)
         })
         .collect();
     json!({

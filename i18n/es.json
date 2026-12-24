@@ -180,6 +180,7 @@
     "ref_consistent": "coherente con el conjunto de referencia (n=%{n})",
     "ref_inconsistent": "incoherente con el conjunto de referencia (n=%{n})",
     "ref_varies": "no comparada: las referencias difieren",
+    "ref_not_used": "no utilizada",
     "ref_other_format": "otro formato: solo se comparan las propiedades que ambos formatos admiten",
     "ref_not_applicable": "no aplicable",
     "ref_files": "Archivos de referencia (SHA-256)",
@@ -444,7 +445,7 @@
     },
     "REFERENCE_INCONSISTENT": {
       "title": "Incoherente con el conjunto de referencia",
-      "shows": "Incoherente con el conjunto de referencia (n=%{n}): estas propiedades difieren del valor que comparten todas las imágenes de referencia: %{differences}. Otras %{agreeing} propiedades coinciden; véase la tabla de comparación.",
+      "shows": "Incoherente con el conjunto de referencia (n=%{n}): estas propiedades difieren del valor que comparten todas las imágenes de referencia: %{differences}. Otras %{agreeing} propiedades coinciden; véase la tabla de comparación. No se compararon: %{varies} propiedades en las que las referencias difieren entre sí y %{set_aside} referencias en otro formato de archivo.",
       "does_not_prove": "Ajustes, firmware y aplicaciones cambian estas propiedades en un mismo dispositivo; una diferencia no excluye el dispositivo y una coincidencia no lo prueba."
     },
     "REFERENCE_FORMAT_DIFFERS": {
@@ -453,13 +454,13 @@
       "does_not_prove": "Guardar, enviar o exportar una imagen puede cambiar su formato; otro formato no excluye el dispositivo de referencia."
     },
     "REFERENCE_NOT_READ": {
-      "title": "Imagen de referencia no leída",
-      "shows": "%{count} de las %{total} imágenes de referencia no se pudieron leer y quedaron fuera de la comparación: %{files}.",
+      "title": "Imagen de referencia no utilizada",
+      "shows": "%{count} de las %{total} imágenes de referencia no se pudieron leer o están dañadas, y quedaron fuera de la comparación: %{files}.",
       "does_not_prove": "No dice nada sobre este archivo: la comparación se hizo con menos referencias, o no se hizo."
     },
     "REFERENCE_CONSISTENT": {
       "title": "Coherente con el conjunto de referencia",
-      "shows": "Coherente con el conjunto de referencia (n=%{n}): cada propiedad comparada tiene el valor que comparten todas las imágenes de referencia: %{compared}.",
+      "shows": "Coherente con el conjunto de referencia (n=%{n}): cada propiedad comparada tiene el valor que comparten todas las imágenes de referencia: %{compared}. No se compararon: %{varies} propiedades en las que las referencias difieren entre sí y %{set_aside} referencias en otro formato de archivo.",
       "does_not_prove": "Muchos dispositivos comparten estas propiedades; la coincidencia no prueba que la imagen provenga del dispositivo de referencia."
     },
     "HEIC_PIXELS_NOT_DECODED": {

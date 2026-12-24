@@ -570,7 +570,14 @@ pub fn analyze_image(ctx: &AnalyzeCtx) -> Analysis {
             match std::fs::read(r) {
                 Ok(b) => {
                     let sha = crate::hash::hash_bytes(&b, crate::hash::HashAlgo::Sha256);
-                    match rv_imgauth_img::parse(&b) {
+                    // The parser reads what it can of a damaged file; such a file must not stand for the device.
+                    let usable = rv_imgauth_img::parse(&b).and_then(|p| {
+                        match rv_imgauth_img::analysis::reference::unusable(&p) {
+                            Some(why) => Err(why),
+                            None => Ok(p),
+                        }
+                    });
+                    match usable {
                         Ok(p) => {
                             refs.push(json!({"path": r.display().to_string(), "sha256": sha, "status": "parsed"}));
                             names.push(r.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
@@ -608,7 +615,8 @@ pub fn analyze_image(ctx: &AnalyzeCtx) -> Analysis {
                     .iter()
                     .map(finding),
             );
-            details["reference_table"] = json!({"n": parsed.len(), "references": names,
+            let used = rv_imgauth_img::analysis::reference::compared_with(&img, &parsed).len();
+            details["reference_table"] = json!({"n": used, "references": names,
                 "rows": rv_imgauth_img::analysis::reference::table(&img, &parsed)});
         }
         details["references"] = json!(refs);

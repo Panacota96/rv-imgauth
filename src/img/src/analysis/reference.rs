@@ -8,12 +8,15 @@
 //! one camera agree); ICC profile hash; chroma subsampling; PNG chunk sequence (consecutive IDAT collapsed);
 //! HEIF item types.
 //!
-//! A property is compared only when ALL references give the same value for it (a property that varies within
-//! the reference set says nothing) and it applies to the item. An item in another file format than the references
+//! When some references are in the item's file format, the item is compared with those only. A property is
+//! compared only when ALL of them give the same value for it (a property that varies within the reference set
+//! says nothing) and it applies to the item. An item in another file format than every reference
 //! gets REFERENCE_FORMAT_DIFFERS {n, item, reference} (info), and only the properties both formats can hold are
 //! compared: a conversion changes the format, so the format alone is no inconsistency. Results: REFERENCE_INCONSISTENT {n, differences}
-//! ("property: item X vs reference Y", joined by "; ") and REFERENCE_CONSISTENT {n, compared} (the properties
-//! that agree); both can appear. Limits (Mullan, Riess & Freiling, DFRWS EU 2019): settings, firmware and apps
+//! ("property: item X vs reference Y", joined by "; ") or REFERENCE_CONSISTENT {n, compared} (the properties
+//! that agree); both also say how many properties vary and how many references are in another format, because
+//! "consistent" says little when most properties were not compared. A damaged reference must not get here: what
+//! it lacks would make properties "vary" (`unusable`). Limits (Mullan, Riess & Freiling, DFRWS EU 2019): settings, firmware and apps
 //! change these properties on the same device, and many devices share them; a difference does not exclude the
 //! device and agreement does not prove it. Huffman tables are weakly discriminative.
 
@@ -180,21 +183,52 @@ pub struct ReferenceRow {
     pub per_reference: Vec<String>,
 }
 
+/// Why an image cannot serve as a reference: its missing parts would make properties of the set "vary" and so
+/// hide real differences.
+pub fn unusable(p: &ParsedImage) -> Option<String> {
+    if let Some(s) = p
+        .signals
+        .iter()
+        .find(|s| s.code == "FILE_STRUCTURE_DAMAGED")
+    {
+        return Some(s.params.get("problems").cloned().unwrap_or_default());
+    }
+    (p.width == 0 || p.height == 0).then(|| "no image size".to_string())
+}
+
+/// The references the item is compared with: those in its file format, or all of them when there is none.
+pub fn compared_with<'a>(
+    item: &ParsedImage,
+    references: &'a [ParsedImage],
+) -> Vec<&'a ParsedImage> {
+    let same: Vec<_> = references
+        .iter()
+        .filter(|r| r.format == item.format)
+        .collect();
+    if same.is_empty() {
+        references.iter().collect()
+    } else {
+        same
+    }
+}
+
 /// Every property, compared as described in the module documentation. Empty without references.
 pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow> {
     if references.is_empty() {
         return vec![];
     }
     let mine = properties(item);
-    let refs: Vec<_> = references.iter().map(properties).collect();
+    let all: Vec<_> = references.iter().map(properties).collect();
+    let references = compared_with(item, references);
+    let refs: Vec<_> = references.iter().map(|r| properties(r)).collect();
     let other_format = references.iter().all(|r| r.format != item.format);
     // Across formats, two EXIF thumbnails compare; the thumbnail of a HEIF file is an image item instead, and a
     // conversion may leave the thumbnail out.
     let heif = |p: &ParsedImage| p.heif.is_some();
-    let any_heif = heif(item) || references.iter().any(heif);
+    let any_heif = heif(item) || references.iter().any(|r| heif(r));
     let mut rows = Vec::new();
     for (k, (name, value)) in mine.iter().enumerate() {
-        let per_reference: Vec<String> = refs
+        let per_reference: Vec<String> = all
             .iter()
             .map(|r| {
                 let v = r[k].1.clone().unwrap_or_else(|| "\u{2014}".into());
@@ -266,13 +300,21 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
 }
 
 pub fn compare(item: &ParsedImage, references: &[ParsedImage]) -> Vec<Signal> {
-    let n = references.len();
+    let n = compared_with(item, references).len();
     let rows = table(item, references);
-    let agree: Vec<&str> = rows
+    let agree: Vec<String> = rows
         .iter()
         .filter(|r| r.status == "consistent")
-        .map(|r| r.property.as_str())
+        .map(|r| match r.item.as_str() {
+            "none" | "absent" => format!("{} (absent in both)", r.property),
+            _ => r.property.clone(),
+        })
         .collect();
+    let varies = rows.iter().filter(|r| r.status == "varies").count();
+    let limits = |s: Signal| {
+        s.with("varies", varies.to_string())
+            .with("set_aside", (references.len() - n).to_string())
+    };
     let differ: Vec<String> = rows
         .iter()
         .filter(|r| r.status == "inconsistent")
@@ -296,18 +338,18 @@ pub fn compare(item: &ParsedImage, references: &[ParsedImage]) -> Vec<Signal> {
     // One result per item about the reference set: inconsistent when any compared property differs,
     // otherwise consistent; the per-property table (`table`) goes into the report.
     if !differ.is_empty() {
-        signals.push(
+        signals.push(limits(
             Signal::new("REFERENCE_INCONSISTENT", "medium")
                 .with("n", n.to_string())
                 .with("differences", differ.join("; "))
                 .with("agreeing", agree.len().to_string()),
-        );
+        ));
     } else if !agree.is_empty() {
-        signals.push(
+        signals.push(limits(
             Signal::new("REFERENCE_CONSISTENT", "info")
                 .with("n", n.to_string())
                 .with("compared", agree.join(", ")),
-        );
+        ));
     }
     signals
 }
@@ -480,6 +522,40 @@ mod tests {
             d.contains("resolution") && !d.contains("format:") && !d.contains("thumbnail"),
             "{d}"
         );
+    }
+
+    #[test]
+    fn a_reference_in_another_format_hides_nothing_in_any_order() {
+        let jpeg = img(92, 4000, 3000, &["Make"], "4:2:0");
+        let mut png = img(92, 1080, 2400, &[], "4:2:0");
+        png.format = Format::Png;
+        png.jpeg = None;
+        let item = img(70, 4000, 3000, &[], "4:4:4");
+        let alone = compare(&item, std::slice::from_ref(&jpeg));
+        for refs in [[jpeg.clone(), png.clone()], [png.clone(), jpeg.clone()]] {
+            let s = compare(&item, &refs);
+            assert_eq!(s.len(), 1);
+            assert_eq!(s[0].code, "REFERENCE_INCONSISTENT");
+            assert_eq!(s[0].params["differences"], alone[0].params["differences"]);
+            assert_eq!(
+                (s[0].params["n"].as_str(), s[0].params["set_aside"].as_str()),
+                ("1", "1")
+            );
+            // The table still shows every reference.
+            assert_eq!(table(&item, &refs)[0].per_reference.len(), 2);
+        }
+    }
+
+    #[test]
+    fn a_damaged_or_empty_image_is_no_reference() {
+        let mut p = img(92, 4000, 3000, &[], "4:2:0");
+        assert_eq!(unusable(&p), None);
+        p.signals =
+            vec![Signal::new("FILE_STRUCTURE_DAMAGED", "medium").with("problems", "cut short")];
+        assert_eq!(unusable(&p).as_deref(), Some("cut short"));
+        p.signals.clear();
+        p.width = 0;
+        assert!(unusable(&p).is_some());
     }
 
     #[test]

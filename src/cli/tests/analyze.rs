@@ -236,10 +236,18 @@ fn invalid_domain_values_are_usage_errors() {
 fn a_reference_that_cannot_be_read_is_reported() {
     let d = tempfile::tempdir().unwrap();
     let ev = evidence(&["no-metadata.jpg"]);
-    let [good, _] = refs();
+    let [good, second] = refs();
     let bad = d.path().join("damaged.jpg");
     std::fs::write(&bad, "not an image").unwrap();
-    for (references, compared) in [(vec![&good, &bad], true), (vec![&bad], false)] {
+    // A copy cut short still parses in part: it must not make the item look consistent.
+    let cut = d.path().join("damaged.jpg.part.jpg");
+    std::fs::write(&cut, &std::fs::read(&second).unwrap()[..3000]).unwrap();
+    for (references, compared) in [
+        (vec![&good, &bad], true),
+        (vec![&good, &cut], true),
+        (vec![&bad], false),
+        (vec![&cut], false),
+    ] {
         let out = tempfile::tempdir().unwrap();
         let mut c = bin(d.path());
         c.args(["analyze", "-i"]).arg(ev.path());

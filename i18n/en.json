@@ -180,6 +180,7 @@
     "ref_consistent": "consistent with reference set (n=%{n})",
     "ref_inconsistent": "inconsistent with reference set (n=%{n})",
     "ref_varies": "not compared: the references differ",
+    "ref_not_used": "not used",
     "ref_other_format": "another format: only the properties both formats can hold are compared",
     "ref_not_applicable": "not applicable",
     "ref_files": "Reference files (SHA-256)",
@@ -444,7 +445,7 @@
     },
     "REFERENCE_INCONSISTENT": {
       "title": "Inconsistent with the reference set",
-      "shows": "Inconsistent with the reference set (n=%{n}): these properties differ from the value every reference image shares: %{differences}. %{agreeing} other properties agree; see the comparison table.",
+      "shows": "Inconsistent with the reference set (n=%{n}): these properties differ from the value every reference image shares: %{differences}. %{agreeing} other properties agree; see the comparison table. Not compared: %{varies} properties on which the references differ among themselves, and %{set_aside} references in another file format.",
       "does_not_prove": "Settings, firmware and apps change these properties on the same device; a difference does not exclude the device and a match does not prove it."
     },
     "REFERENCE_FORMAT_DIFFERS": {
@@ -453,13 +454,13 @@
       "does_not_prove": "Saving, sending or exporting an image can change its format; another format does not exclude the reference device."
     },
     "REFERENCE_NOT_READ": {
-      "title": "Reference image not read",
-      "shows": "%{count} of the %{total} reference images could not be read and were left out of the comparison: %{files}.",
+      "title": "Reference image not used",
+      "shows": "%{count} of the %{total} reference images could not be read or are damaged, and were left out of the comparison: %{files}.",
       "does_not_prove": "It says nothing about this file: the comparison ran with fewer references, or not at all."
     },
     "REFERENCE_CONSISTENT": {
       "title": "Consistent with the reference set",
-      "shows": "Consistent with the reference set (n=%{n}): every compared property has the value all reference images share: %{compared}.",
+      "shows": "Consistent with the reference set (n=%{n}): every compared property has the value all reference images share: %{compared}. Not compared: %{varies} properties on which the references differ among themselves, and %{set_aside} references in another file format.",
       "does_not_prove": "Many devices share these properties; consistency does not prove the image comes from the reference device."
     },
     "HEIC_PIXELS_NOT_DECODED": {
