@@ -241,12 +241,18 @@ fn a_reference_that_cannot_be_read_is_reported() {
     std::fs::write(&bad, "not an image").unwrap();
     // A copy cut short still parses in part: it must not make the item look consistent.
     let cut = d.path().join("damaged.jpg.part.jpg");
-    std::fs::write(&cut, &std::fs::read(&second).unwrap()[..3000]).unwrap();
+    let whole = std::fs::read(&second).unwrap();
+    std::fs::write(&cut, &whole[..3000]).unwrap();
+    // Cut inside the image data: the size and the metadata are still there.
+    let late = d.path().join("damaged.jpg.late.jpg");
+    std::fs::write(&late, &whole[..whole.len() - whole.len() / 4]).unwrap();
     for (references, compared) in [
         (vec![&good, &bad], true),
         (vec![&good, &cut], true),
+        (vec![&good, &late], true),
         (vec![&bad], false),
         (vec![&cut], false),
+        (vec![&late], false),
     ] {
         let out = tempfile::tempdir().unwrap();
         let mut c = bin(d.path());

@@ -289,7 +289,7 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
     }
     let n = or_dash(str_of(&t["n"]));
     let names: Vec<String> = arr(&t["references"]).iter().filter_map(str_of).collect();
-    let (mut ok, mut bad) = (0, 0);
+    let (mut ok, mut bad, mut varies) = (0, 0, 0);
     let rows: Vec<Value> = arr(&t["rows"])
         .iter()
         .map(|r| {
@@ -297,6 +297,7 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
             match status {
                 "consistent" => ok += 1,
                 "inconsistent" => bad += 1,
+                "varies" => varies += 1,
                 _ => {}
             }
             let result = match status {
@@ -335,8 +336,8 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
         })
         .collect();
     json!({
-        "summary": with(c, "ref_summary", &[("n", n.clone()), ("c", ok.to_string()), ("i", bad.to_string())]),
-        "plain": with(c, "plain_reference", &[("n", n), ("c", ok.to_string()), ("i", bad.to_string())]),
+        "summary": with(c, "ref_summary", &[("n", n.clone()), ("c", ok.to_string()), ("i", bad.to_string()), ("v", varies.to_string())]),
+        "plain": with(c, "plain_reference", &[("n", n), ("c", ok.to_string()), ("i", bad.to_string()), ("v", varies.to_string())]),
         "rows": rows,
         "files": files,
     })

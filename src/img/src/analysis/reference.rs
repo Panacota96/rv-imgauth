@@ -186,11 +186,17 @@ pub struct ReferenceRow {
 /// Why an image cannot serve as a reference: its missing parts would make properties of the set "vary" and so
 /// hide real differences.
 pub fn unusable(p: &ParsedImage) -> Option<String> {
-    if let Some(s) = p
-        .signals
-        .iter()
-        .find(|s| s.code == "FILE_STRUCTURE_DAMAGED")
-    {
+    // The parsers keep damage as texts; `metadata` turns them into the signal every item gets.
+    let damage = crate::parse::signals::metadata(p)
+        .into_iter()
+        .chain(p.signals.iter().cloned())
+        .find(|s| {
+            matches!(
+                s.code.as_str(),
+                "FILE_STRUCTURE_DAMAGED" | "HEIF_STRUCTURE_ANOMALY"
+            )
+        });
+    if let Some(s) = damage {
         return Some(s.params.get("problems").cloned().unwrap_or_default());
     }
     (p.width == 0 || p.height == 0).then(|| "no image size".to_string())
@@ -550,9 +556,15 @@ mod tests {
     fn a_damaged_or_empty_image_is_no_reference() {
         let mut p = img(92, 4000, 3000, &[], "4:2:0");
         assert_eq!(unusable(&p), None);
-        p.signals =
-            vec![Signal::new("FILE_STRUCTURE_DAMAGED", "medium").with("problems", "cut short")];
-        assert_eq!(unusable(&p).as_deref(), Some("cut short"));
+        let cut = "JPEG structure: the file ends without an EOI marker";
+        p.metadata.problems.push(cut.into());
+        assert_eq!(unusable(&p).as_deref(), Some(cut));
+        p.metadata.problems = vec!["EXIF: an unreadable tag".into()];
+        assert_eq!(unusable(&p), None);
+        p.signals = vec![
+            Signal::new("HEIF_STRUCTURE_ANOMALY", "low").with("problems", "extent past the end"),
+        ];
+        assert!(unusable(&p).is_some());
         p.signals.clear();
         p.width = 0;
         assert!(unusable(&p).is_some());
