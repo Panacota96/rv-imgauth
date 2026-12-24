@@ -183,21 +183,30 @@ pub struct ReferenceRow {
     pub per_reference: Vec<String>,
 }
 
-/// What a HEIF anomaly says when a part of the file is missing. The others are oddities of a complete file, such as
-/// a thumbnail with another aspect ratio.
-const HEIF_PART_MISSING: [&str; 11] = [
-    "beyond the end of the file",
-    "truncated",
-    "not declared",
-    "no primary item",
-    "no idat box",
-    "not resolved",
-    "could not be read",
-    "is not supported",
-    "but references",
-    "too many boxes",
-    "point outside the file",
+/// How the oddities of a complete HEIF file begin. Any other anomaly, also one added later, means that a part of the
+/// file is missing or was not read.
+const HEIF_COMPLETE: [&str; 6] = [
+    "the primary item is marked hidden",
+    "the meta handler is ",
+    "the grid output is ",
+    "grid tiles differ in size ",
+    "the thumbnail item ",
+    "item extents overlap ",
 ];
+
+/// Whether every anomaly in `problems` (joined with "; ") is an oddity of a complete file.
+fn heif_is_complete(problems: &str) -> bool {
+    let mut parts = problems.split("; ");
+    while let Some(part) = parts.next() {
+        if !HEIF_COMPLETE.iter().any(|t| part.starts_with(t)) {
+            return false;
+        }
+        if part.starts_with("grid tiles differ in size ") {
+            parts.next(); // this text has a "; " of its own
+        }
+    }
+    true
+}
 
 /// Why an image cannot serve as a reference: its missing parts would make properties of the set "vary", or be
 /// "absent in both", and so hide real differences.
@@ -211,7 +220,7 @@ pub fn unusable(p: &ParsedImage) -> Option<String> {
             "HEIF_STRUCTURE_ANOMALY" => s
                 .params
                 .get("problems")
-                .is_none_or(|p| HEIF_PART_MISSING.iter().any(|m| p.contains(m))),
+                .is_none_or(|p| !heif_is_complete(p)),
             _ => false,
         });
     if let Some(s) = damage {
@@ -622,8 +631,27 @@ mod tests {
     fn the_damage_texts_are_those_of_the_parsers() {
         let heif = include_str!("../parse/heif.rs");
         let meta = include_str!("../parse/meta.rs");
-        for text in HEIF_PART_MISSING {
-            assert!(heif.contains(text), "{text}");
+        for text in HEIF_COMPLETE {
+            assert!(heif.contains(&format!("\"{text}")), "{text}");
+        }
+        let tiles = "grid tiles differ in size (first tile 512×512; item 4 is 256×512)";
+        assert!(heif.contains("(first tile {tw}×{th}; {})"));
+        assert!(heif_is_complete(tiles));
+        assert!(heif_is_complete(&format!(
+            "{tiles}; item extents overlap (items 2, 3)"
+        )));
+        for missing in [
+            "too many boxes",
+            "the first box is not ftyp",
+            "the meta box has no hdlr",
+            "the grid has 2×2 cells but references 3 tiles",
+            "a text that no list knows",
+        ] {
+            assert!(!heif_is_complete(missing), "{missing}");
+            assert!(
+                !heif_is_complete(&format!("{tiles}; {missing}")),
+                "{missing}"
+            );
         }
         assert!(heif.contains("\"HEIF: the Exif item {} is too short"));
         assert!(meta.contains("\"EXIF ({origin}) could not be read: {e}\""));
