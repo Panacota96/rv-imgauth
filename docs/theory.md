@@ -338,7 +338,7 @@ A file without findings is **not** proven authentic. Every report prints these l
 | JPEG ghosts | [src/img/src/analysis/ghosts.rs](../src/img/src/analysis/ghosts.rs), cap in `imgscan.rs` | q = 50,60,70,80,90; 16×16; var < 2.5 skipped; ≤ 24 MP |
 | Copy-move | [src/img/src/analysis/copymove.rs](../src/img/src/analysis/copymove.rs) | 1024 px, 16×16, DC/8, AC/3, 16 features, shift ≥ 32, ≥ 20 blocks |
 | Thumbnail | [src/img/src/analysis/thumbnail.rs](../src/img/src/analysis/thumbnail.rs) | aspect 2 %; mean > 10; 8×8 block > 40 |
-| Reference comparison | [src/img/src/analysis/reference.rs](../src/img/src/analysis/reference.rs) | 13 properties |
+| Reference comparison | [src/img/src/analysis/reference.rs](../src/img/src/analysis/reference.rs) | 14 properties |
 | Fingerprint DBs | [src/core/src/fingerprints.rs](../src/core/src/fingerprints.rs), [fingerprints/starter.json](../fingerprints/starter.json) | starter `rakvor-starter` version 0, **0 entries** |
 | Worker isolation | [src/core/src/worker.rs](../src/core/src/worker.rs) | 120 s, 2048 MiB; stdout ≤ 64 MiB |
 | Audit chain / review log | [src/core/src/audit.rs](../src/core/src/audit.rs), [src/core/src/review.rs](../src/core/src/review.rs) | genesis = 64 zeros |
@@ -674,8 +674,10 @@ size; resolution and aspect (orientation-insensitive); ICC profile hash; chroma 
 
 A property is compared only when **all references share the same value** and it applies to the item. Result per
 item: `REFERENCE_INCONSISTENT {n, differences, agreeing}` (medium) when any compared property differs, otherwise
-`REFERENCE_CONSISTENT {n, compared}` (info); the per-property table (`consistent`, `inconsistent`, `varies`,
-`not_applicable`) is in the technical report. Limits (Mullan et al. 2019): settings, firmware and apps change these
+`REFERENCE_CONSISTENT {n, compared}` (info); the per-property table (`consistent`, `inconsistent`, `other_format`,
+`varies`, `not_applicable`) is in the technical report. An item in another file format than the references adds
+`REFERENCE_FORMAT_DIFFERS {n, item, reference}` (info), and only the properties both formats can hold are compared
+(EXIF, MakerNote, resolution, aspect, ICC; not the thumbnail): the format alone is never an inconsistency. Limits (Mullan et al. 2019): settings, firmware and apps change these
 properties on one device and many devices share them. Huffman tables are weakly discriminative. PRNU (sensor
 noise, Lukáš, Fridrich & Goljan 2006) is not implemented.
 

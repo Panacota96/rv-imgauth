@@ -180,6 +180,7 @@
     "ref_consistent": "consistent with reference set (n=%{n})",
     "ref_inconsistent": "inconsistent with reference set (n=%{n})",
     "ref_varies": "not compared: the references differ",
+    "ref_other_format": "another format: only the properties both formats can hold are compared",
     "ref_not_applicable": "not applicable",
     "ref_files": "Reference files (SHA-256)",
     "plain_checks": "What the checks looked at",
@@ -445,6 +446,11 @@
       "title": "Inconsistent with the reference set",
       "shows": "Inconsistent with the reference set (n=%{n}): these properties differ from the value every reference image shares: %{differences}. %{agreeing} other properties agree; see the comparison table.",
       "does_not_prove": "Settings, firmware and apps change these properties on the same device; a difference does not exclude the device and a match does not prove it."
+    },
+    "REFERENCE_FORMAT_DIFFERS": {
+      "title": "File format differs from the reference set",
+      "shows": "The file is %{item}; every reference image (n=%{n}) is %{reference}. Only the properties both formats can hold were compared.",
+      "does_not_prove": "Saving, sending or exporting an image can change its format; another format does not exclude the reference device."
     },
     "REFERENCE_CONSISTENT": {
       "title": "Consistent with the reference set",

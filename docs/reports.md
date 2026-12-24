@@ -159,6 +159,7 @@ Every code with its severity as emitted by the code of this commit and its title
 | `COPY_MOVE_CANDIDATE` | high | Possible copied-and-moved region |
 | `REFERENCE_INCONSISTENT` | medium | Inconsistent with the reference set |
 | `REFERENCE_CONSISTENT` | info | Consistent with the reference set |
+| `REFERENCE_FORMAT_DIFFERS` | info | File format differs from the reference set |
 | `HEIC_PIXELS_NOT_DECODED` | info | HEIC pixels not analysed |
 | `PIXELS_NOT_DECODED` | low | Pixels could not be decoded |
 | `ANALYSIS_SKIPPED_SIZE_CAP` | info | Analysis skipped for size |

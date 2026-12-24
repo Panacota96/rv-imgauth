@@ -180,6 +180,7 @@
     "ref_consistent": "coherente con el conjunto de referencia (n=%{n})",
     "ref_inconsistent": "incoherente con el conjunto de referencia (n=%{n})",
     "ref_varies": "no comparada: las referencias difieren",
+    "ref_other_format": "otro formato: solo se comparan las propiedades que ambos formatos admiten",
     "ref_not_applicable": "no aplicable",
     "ref_files": "Archivos de referencia (SHA-256)",
     "plain_checks": "Qué revisaron los controles",
@@ -445,6 +446,11 @@
       "title": "Incoherente con el conjunto de referencia",
       "shows": "Incoherente con el conjunto de referencia (n=%{n}): estas propiedades difieren del valor que comparten todas las imágenes de referencia: %{differences}. Otras %{agreeing} propiedades coinciden; véase la tabla de comparación.",
       "does_not_prove": "Ajustes, firmware y aplicaciones cambian estas propiedades en un mismo dispositivo; una diferencia no excluye el dispositivo y una coincidencia no lo prueba."
+    },
+    "REFERENCE_FORMAT_DIFFERS": {
+      "title": "Formato de archivo distinto del conjunto de referencia",
+      "shows": "El archivo es %{item}; todas las imágenes de referencia (n=%{n}) son %{reference}. Solo se compararon las propiedades que ambos formatos admiten.",
+      "does_not_prove": "Guardar, enviar o exportar una imagen puede cambiar su formato; otro formato no excluye el dispositivo de referencia."
     },
     "REFERENCE_CONSISTENT": {
       "title": "Coherente con el conjunto de referencia",

@@ -42,8 +42,8 @@ CAM_LUMA = [max(1, min(255, 2 + (r + c) + (r * c) // 6)) for r in range(8) for c
 CAM_CHROMA = [max(1, min(255, 3 + 2 * (r + c) + (r * c) // 3)) for r in range(8) for c in range(8)]
 
 
-def scene(w, h, seed, paint=None):
-    """Gradients, shapes and mild noise; `paint` = (x0, y0, x1, y1) painted over with a flat colour."""
+def scene(w, h, seed, paint=None, colour=(128, 140, 150)):
+    """Gradients, shapes and mild noise; `paint` = (x0, y0, x1, y1) painted over with a flat `colour`."""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     r = 40 + 160 * x / w + 20 * np.sin(y / 37.0 + seed)
@@ -63,7 +63,7 @@ def scene(w, h, seed, paint=None):
     img += rng.normal(0, 3.0, img.shape)
     if paint:
         x0, y0, x1, y1 = paint
-        img[y0:y1, x0:x1] = (128, 140, 150)
+        img[y0:y1, x0:x1] = colour
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
 
 
@@ -385,7 +385,8 @@ def main():
         expected(f"reference/ref-{i}.jpg", "jpeg", W, H, [], "ok", True)
 
     # edited in "GIMP": painted rectangle, IJG q85, old thumbnail kept, Software + XMP history
-    ed = scene(W, H, 1, paint=(700, 300, 900, 450))
+    # (a clearly different colour: the old thumbnail must show the edit)
+    ed = scene(W, H, 1, paint=(700, 300, 900, 450), colour=(235, 225, 40))
     body = jpeg_bytes(ed, quality=85, subsampling=2)
     exif = b"Exif\0\0" + camera_exif(W, H, "2026:05:14 10:21:33", thumb, software="GIMP 2.10.36",
                                      changed="2026:05:16 18:02:10")

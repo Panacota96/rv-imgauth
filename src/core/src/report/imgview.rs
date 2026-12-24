@@ -303,6 +303,7 @@ fn reference_view(c: &Catalog, d: &Value) -> Value {
                 "consistent" => with(c, "ref_consistent", &[("n", n.clone())]),
                 "inconsistent" => with(c, "ref_inconsistent", &[("n", n.clone())]),
                 "varies" => c.label("ref_varies"),
+                "other_format" => c.label("ref_other_format"),
                 _ => c.label("ref_not_applicable"),
             };
             let each: Vec<String> = arr(&r["per_reference"])

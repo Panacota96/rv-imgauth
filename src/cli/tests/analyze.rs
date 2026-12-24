@@ -271,7 +271,7 @@ fn domain_options_reach_the_analysis_and_flagged_skips_ok_items() {
         .arg("-o")
         .arg(out.path())
         .assert()
-        .code(0);
+        .code(3); // the edited photo keeps its old thumbnail: THUMBNAIL_MISMATCH (high)
     let reports = only_dir(&out.path().join("reports"));
     let logs = only_dir(&out.path().join("logs"));
     let stats = json(&reports.join("statistics.json"));
@@ -784,7 +784,7 @@ fn fingerprints_learn_then_analyze_matches_the_device() {
         ])
         .arg(out.path())
         .assert()
-        .code(0);
+        .code(3); // the edited photo keeps its old thumbnail: THUMBNAIL_MISMATCH (high)
     let items = only_dir(&out.path().join("reports")).join("items");
     let cam = json(&items.join("00001-camera-original.jpg/technical.json"));
     let c = codes(&cam);

@@ -9,7 +9,9 @@
 //! HEIF item types.
 //!
 //! A property is compared only when ALL references give the same value for it (a property that varies within
-//! the reference set says nothing) and it applies to the item. Results: REFERENCE_INCONSISTENT {n, differences}
+//! the reference set says nothing) and it applies to the item. An item in another file format than the references
+//! gets REFERENCE_FORMAT_DIFFERS {n, item, reference} (info), and only the properties both formats can hold are
+//! compared: a conversion changes the format, so the format alone is no inconsistency. Results: REFERENCE_INCONSISTENT {n, differences}
 //! ("property: item X vs reference Y", joined by "; ") and REFERENCE_CONSISTENT {n, compared} (the properties
 //! that agree); both can appear. Limits (Mullan, Riess & Freiling, DFRWS EU 2019): settings, firmware and apps
 //! change these properties on the same device, and many devices share them; a difference does not exclude the
@@ -167,7 +169,8 @@ fn show(name: &str, v: &str, other: &str) -> String {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ReferenceRow {
     pub property: String,
-    /// "consistent", "inconsistent", "varies" (the references disagree among themselves: not compared) or
+    /// "consistent", "inconsistent", "other_format" (the format row, when the item is in another format than
+    /// every reference), "varies" (the references disagree among themselves: not compared) or
     /// "not_applicable" (the property does not apply to the item or to the references).
     pub status: String,
     /// The item's value and the reference value(s), shortened as in the finding text.
@@ -184,6 +187,8 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
     }
     let mine = properties(item);
     let refs: Vec<_> = references.iter().map(properties).collect();
+    // The thumbnail of a HEIF file is an image item, not the EXIF one: its size only compares within a format.
+    let other_format = references.iter().all(|r| r.format != item.format);
     let mut rows = Vec::new();
     for (k, (name, value)) in mine.iter().enumerate() {
         let per_reference: Vec<String> = refs
@@ -210,6 +215,14 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
             ));
             continue;
         };
+        if other_format && *name == "thumbnail" {
+            rows.push(row(
+                "not_applicable",
+                show(name, value, rv),
+                show(name, rv, value),
+            ));
+            continue;
+        }
         if !refs.iter().all(|r| r[k].1.as_ref() == Some(rv)) {
             let mut seen: Vec<String> = Vec::new();
             for r in &refs {
@@ -228,7 +241,11 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
             ));
         } else {
             rows.push(row(
-                "inconsistent",
+                if *name == "format" {
+                    "other_format"
+                } else {
+                    "inconsistent"
+                },
                 show(name, value, rv),
                 show(name, rv, value),
             ));
@@ -255,24 +272,33 @@ pub fn compare(item: &ParsedImage, references: &[ParsedImage]) -> Vec<Signal> {
             )
         })
         .collect();
-    // One finding per item about the reference set: inconsistent when any compared property differs,
+    let mut signals: Vec<Signal> = rows
+        .iter()
+        .filter(|r| r.status == "other_format")
+        .map(|r| {
+            Signal::new("REFERENCE_FORMAT_DIFFERS", "info")
+                .with("n", n.to_string())
+                .with("item", r.item.clone())
+                .with("reference", r.reference.clone())
+        })
+        .collect();
+    // One result per item about the reference set: inconsistent when any compared property differs,
     // otherwise consistent; the per-property table (`table`) goes into the report.
     if !differ.is_empty() {
-        vec![
+        signals.push(
             Signal::new("REFERENCE_INCONSISTENT", "medium")
                 .with("n", n.to_string())
                 .with("differences", differ.join("; "))
                 .with("agreeing", agree.len().to_string()),
-        ]
+        );
     } else if !agree.is_empty() {
-        vec![
+        signals.push(
             Signal::new("REFERENCE_CONSISTENT", "info")
                 .with("n", n.to_string())
                 .with("compared", agree.join(", ")),
-        ]
-    } else {
-        vec![]
+        );
     }
+    signals
 }
 
 #[cfg(test)]
@@ -379,6 +405,54 @@ mod tests {
         let mk = t.iter().find(|r| r.property == "MakerNote").unwrap();
         assert_eq!(mk.status, "consistent");
         assert_eq!(mk.per_reference, ["present", "present"]);
+    }
+
+    #[test]
+    fn another_format_alone_is_information() {
+        let refs = [img(92, 4000, 3000, &["Make"], "4:2:0")];
+        let mut png = img(92, 4000, 3000, &["Make"], "4:2:0");
+        png.format = Format::Png;
+        png.jpeg = None;
+        png.thumbnail = Some(vec![0; 4]);
+        let codes = |p: &ParsedImage| -> Vec<String> {
+            compare(p, &refs)
+                .iter()
+                .map(|s| s.code.to_string())
+                .collect()
+        };
+        assert_eq!(
+            codes(&png),
+            ["REFERENCE_FORMAT_DIFFERS", "REFERENCE_CONSISTENT"]
+        );
+        let s = compare(&png, &refs);
+        assert_eq!(s[0].severity.to_string(), "info");
+        assert_eq!(
+            (
+                s[0].params["item"].as_str(),
+                s[0].params["reference"].as_str()
+            ),
+            (Format::Png.name(), Format::Jpeg.name())
+        );
+        for (row, status) in [
+            ("format", "other_format"),
+            ("quantization tables", "not_applicable"),
+            ("thumbnail", "not_applicable"),
+            ("resolution", "consistent"),
+        ] {
+            let t = table(&png, &refs);
+            assert_eq!(t.iter().find(|r| r.property == row).unwrap().status, status);
+        }
+        // A property both formats can hold is still compared.
+        png.width = 1000;
+        assert_eq!(
+            codes(&png),
+            ["REFERENCE_FORMAT_DIFFERS", "REFERENCE_INCONSISTENT"]
+        );
+        let d = &compare(&png, &refs)[1].params["differences"];
+        assert!(
+            d.contains("resolution") && !d.contains("format:") && !d.contains("thumbnail"),
+            "{d}"
+        );
     }
 
     #[test]

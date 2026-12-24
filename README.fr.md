@@ -78,7 +78,7 @@ Les taux d'erreur des analyses n'ont **pas encore été mesurés** sur un corpus
 | Fantômes JPEG (`--maps ghosts`) | JPEG ≤ 24 MP | Réenregistrement à q 50–90 (Farid 2009) | `JPEG_GHOST_REGION` |
 | Copier-déplacer | JPEG, PNG, WebP | Caractéristiques DCT de blocs 16×16, tri lexicographique, vote par vecteur de déplacement (Fridrich et al.) | `COPY_MOVE_CANDIDATE` |
 | Vignette | avec vignette EXIF | Aperçu incorporé contre l'image principale redimensionnée | `THUMBNAIL_MISMATCH` |
-| Images de référence (`--reference`) | tous | Tables, marqueurs, ensemble des balises EXIF, vignette, résolution, ICC, sous-échantillonnage, chunks PNG, items HEIF contre des originaux connus | `REFERENCE_CONSISTENT`, `REFERENCE_INCONSISTENT` |
+| Images de référence (`--reference`) | tous | Tables, marqueurs, ensemble des balises EXIF, vignette, résolution, ICC, sous-échantillonnage, chunks PNG, items HEIF contre des originaux connus | `REFERENCE_CONSISTENT`, `REFERENCE_INCONSISTENT`, `REFERENCE_FORMAT_DIFFERS` |
 
 Fonctionnement de chacune, avec les paramètres exacts et les références : [docs/theory.md](docs/theory.md) (en anglais).
 

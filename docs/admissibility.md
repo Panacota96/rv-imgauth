@@ -387,7 +387,7 @@ Owners: **Eng.** = engineering, **Counsel**, **Examiner**, **Firm** = Rakvor man
 | G-IMG3 | *Closed:* `--max-pixels` is limited to the image layer's 120 MP hard cap in the CLI and GUI, so the cap stated in the report is the one applied | ISO-4 | — | — | Eng. |
 | G-IMG4 | *Closed:* a pixel-decoding failure raises `PIXELS_NOT_DECODED` (low, with the decoder's reason), so the report states that ELA, noise, copy-move and the thumbnail check were not run | ISO-4, SW-3 | — | — | Eng. |
 | G-IMG5 | Method simplifications: ghosts on grid offset (0,0) only; no Lin per-block posterior map; no Mahdian–Saic block merging; copy-move translation only (no keypoints) | CO-P11, US-8 | Stated in [theory.md](theory.md) and in the limitations | Implement the full methods, keypoint screening | Eng. |
-| G-IMG6 | Reference comparison of a PNG/WebP/HEIC item against JPEG references reports `REFERENCE_INCONSISTENT` (medium) on format alone | CO-J3 | Give references of the same format | Treat a different format as not applicable | Eng. |
+| G-IMG6 | *Closed:* an item in another format than the references is compared only on the properties both formats can hold; the format difference is `REFERENCE_FORMAT_DIFFERS` (info) | CO-J3 | — | — | Eng. |
 
 G4, G15, G16, G20, G21, G24–G26 of the rv-pdfauth list do not apply to images or are closed in code (the
 second-read re-hash, G20, is implemented here too: F2).
