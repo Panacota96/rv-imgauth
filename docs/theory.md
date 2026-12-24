@@ -677,7 +677,8 @@ item: `REFERENCE_INCONSISTENT {n, differences, agreeing}` (medium) when any comp
 `REFERENCE_CONSISTENT {n, compared}` (info); the per-property table (`consistent`, `inconsistent`, `other_format`,
 `varies`, `not_applicable`) is in the technical report. An item in another file format than the references adds
 `REFERENCE_FORMAT_DIFFERS {n, item, reference}` (info), and only the properties both formats can hold are compared
-(EXIF, MakerNote, resolution, aspect, ICC; not the thumbnail): the format alone is never an inconsistency. Limits (Mullan et al. 2019): settings, firmware and apps change these
+(EXIF, MakerNote, resolution, aspect, ICC, and the size of two EXIF thumbnails): the format alone is never an inconsistency.
+A reference that cannot be read is left out and named in `REFERENCE_NOT_READ {count, total, files}` (low). Limits (Mullan et al. 2019): settings, firmware and apps change these
 properties on one device and many devices share them. Huffman tables are weakly discriminative. PRNU (sensor
 noise, Lukáš, Fridrich & Goljan 2006) is not implemented.
 

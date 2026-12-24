@@ -187,8 +187,11 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
     }
     let mine = properties(item);
     let refs: Vec<_> = references.iter().map(properties).collect();
-    // The thumbnail of a HEIF file is an image item, not the EXIF one: its size only compares within a format.
     let other_format = references.iter().all(|r| r.format != item.format);
+    // Across formats, two EXIF thumbnails compare; the thumbnail of a HEIF file is an image item instead, and a
+    // conversion may leave the thumbnail out.
+    let heif = |p: &ParsedImage| p.heif.is_some();
+    let any_heif = heif(item) || references.iter().any(heif);
     let mut rows = Vec::new();
     for (k, (name, value)) in mine.iter().enumerate() {
         let per_reference: Vec<String> = refs
@@ -215,7 +218,19 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
             ));
             continue;
         };
-        if other_format && *name == "thumbnail" {
+        if other_format && *name == "format" {
+            let mut formats: Vec<&str> = references.iter().map(|r| r.format.name()).collect();
+            formats.sort_unstable();
+            formats.dedup();
+            rows.push(row("other_format", value.clone(), formats.join(", ")));
+            continue;
+        }
+        if other_format
+            && *name == "thumbnail"
+            && (any_heif
+                || value == "none"
+                || refs.iter().any(|r| r[k].1.as_deref() == Some("none")))
+        {
             rows.push(row(
                 "not_applicable",
                 show(name, value, rv),
@@ -241,11 +256,7 @@ pub fn table(item: &ParsedImage, references: &[ParsedImage]) -> Vec<ReferenceRow
             ));
         } else {
             rows.push(row(
-                if *name == "format" {
-                    "other_format"
-                } else {
-                    "inconsistent"
-                },
+                "inconsistent",
                 show(name, value, rv),
                 show(name, rv, value),
             ));
@@ -442,6 +453,22 @@ mod tests {
             let t = table(&png, &refs);
             assert_eq!(t.iter().find(|r| r.property == row).unwrap().status, status);
         }
+        // References in two formats, neither of them the item's.
+        let mut webp = png.clone();
+        webp.format = Format::Webp;
+        let mixed = [refs[0].clone(), webp];
+        let s = compare(&png, &mixed);
+        assert_eq!(s[0].code, "REFERENCE_FORMAT_DIFFERS");
+        assert_eq!(
+            s[0].params["reference"],
+            format!("{}, {}", Format::Jpeg.name(), Format::Webp.name())
+        );
+        // Two EXIF thumbnails still compare.
+        let mut with_thumbnail = refs[0].clone();
+        with_thumbnail.thumbnail = Some(vec![]);
+        let t = table(&png, &[with_thumbnail]);
+        let row = t.iter().find(|r| r.property == "thumbnail").unwrap();
+        assert_eq!(row.status, "consistent");
         // A property both formats can hold is still compared.
         png.width = 1000;
         assert_eq!(

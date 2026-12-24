@@ -449,8 +449,13 @@
     },
     "REFERENCE_FORMAT_DIFFERS": {
       "title": "File format differs from the reference set",
-      "shows": "The file is %{item}; every reference image (n=%{n}) is %{reference}. Only the properties both formats can hold were compared.",
+      "shows": "The file is %{item}; the reference images (n=%{n}) are %{reference}. Only the properties both formats can hold were compared.",
       "does_not_prove": "Saving, sending or exporting an image can change its format; another format does not exclude the reference device."
+    },
+    "REFERENCE_NOT_READ": {
+      "title": "Reference image not read",
+      "shows": "%{count} of the %{total} reference images could not be read and were left out of the comparison: %{files}.",
+      "does_not_prove": "It says nothing about this file: the comparison ran with fewer references, or not at all."
     },
     "REFERENCE_CONSISTENT": {
       "title": "Consistent with the reference set",

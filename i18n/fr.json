@@ -449,8 +449,13 @@
     },
     "REFERENCE_FORMAT_DIFFERS": {
       "title": "Format de fichier différent de l'ensemble de référence",
-      "shows": "Le fichier est au format %{item} ; toutes les images de référence (n=%{n}) sont au format %{reference}. Seules les propriétés que les deux formats admettent ont été comparées.",
+      "shows": "Le fichier est au format %{item} ; les images de référence (n=%{n}) sont au format %{reference}. Seules les propriétés que les deux formats admettent ont été comparées.",
       "does_not_prove": "Enregistrer, envoyer ou exporter une image peut changer son format ; un autre format n'exclut pas l'appareil de référence."
+    },
+    "REFERENCE_NOT_READ": {
+      "title": "Image de référence non lue",
+      "shows": "%{count} des %{total} images de référence n'ont pas pu être lues et ont été exclues de la comparaison : %{files}.",
+      "does_not_prove": "Cela ne dit rien de ce fichier : la comparaison a été faite avec moins de références, ou n'a pas eu lieu."
     },
     "REFERENCE_CONSISTENT": {
       "title": "Cohérent avec l'ensemble de référence",

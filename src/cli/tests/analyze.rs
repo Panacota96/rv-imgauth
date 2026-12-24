@@ -233,6 +233,45 @@ fn invalid_domain_values_are_usage_errors() {
 }
 
 #[test]
+fn a_reference_that_cannot_be_read_is_reported() {
+    let d = tempfile::tempdir().unwrap();
+    let ev = evidence(&["no-metadata.jpg"]);
+    let [good, _] = refs();
+    let bad = d.path().join("damaged.jpg");
+    std::fs::write(&bad, "not an image").unwrap();
+    for (references, compared) in [(vec![&good, &bad], true), (vec![&bad], false)] {
+        let out = tempfile::tempdir().unwrap();
+        let mut c = bin(d.path());
+        c.args(["analyze", "-i"]).arg(ev.path());
+        for r in &references {
+            c.arg("--reference").arg(r);
+        }
+        c.args([
+            "--maps",
+            "none",
+            "--copy-move",
+            "off",
+            "--progress",
+            "none",
+            "-o",
+        ])
+        .arg(out.path())
+        .assert()
+        .code(0);
+        let items = only_dir(&out.path().join("reports")).join("items");
+        let tech = json(&items.join("00001-no-metadata.jpg/technical.json"));
+        let c = codes(&tech);
+        assert!(c.contains(&"REFERENCE_NOT_READ".to_string()), "{c:?}");
+        assert_eq!(
+            c.contains(&"REFERENCE_INCONSISTENT".to_string()),
+            compared,
+            "{c:?}"
+        );
+        assert!(tech.to_string().contains("damaged.jpg"));
+    }
+}
+
+#[test]
 fn domain_options_reach_the_analysis_and_flagged_skips_ok_items() {
     let d = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();

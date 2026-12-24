@@ -449,8 +449,13 @@
     },
     "REFERENCE_FORMAT_DIFFERS": {
       "title": "Formato de archivo distinto del conjunto de referencia",
-      "shows": "El archivo es %{item}; todas las imágenes de referencia (n=%{n}) son %{reference}. Solo se compararon las propiedades que ambos formatos admiten.",
+      "shows": "El archivo es %{item}; las imágenes de referencia (n=%{n}) son %{reference}. Solo se compararon las propiedades que ambos formatos admiten.",
       "does_not_prove": "Guardar, enviar o exportar una imagen puede cambiar su formato; otro formato no excluye el dispositivo de referencia."
+    },
+    "REFERENCE_NOT_READ": {
+      "title": "Imagen de referencia no leída",
+      "shows": "%{count} de las %{total} imágenes de referencia no se pudieron leer y quedaron fuera de la comparación: %{files}.",
+      "does_not_prove": "No dice nada sobre este archivo: la comparación se hizo con menos referencias, o no se hizo."
     },
     "REFERENCE_CONSISTENT": {
       "title": "Coherente con el conjunto de referencia",

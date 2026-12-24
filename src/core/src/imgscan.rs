@@ -582,6 +582,26 @@ pub fn analyze_image(ctx: &AnalyzeCtx) -> Analysis {
                 Err(e) => refs.push(json!({"path": r.display().to_string(), "status": "error", "error": e.to_string()})),
             }
         }
+        // Said in the report: the comparison ran without them, or did not run at all.
+        let unread: Vec<String> = refs
+            .iter()
+            .filter(|r| r["status"] == "error")
+            .map(|r| {
+                format!(
+                    "{} ({})",
+                    r["path"].as_str().unwrap_or_default(),
+                    r["error"].as_str().unwrap_or_default()
+                )
+            })
+            .collect();
+        if !unread.is_empty() {
+            findings.push(finding(
+                &rv_imgauth_img::model::Signal::new("REFERENCE_NOT_READ", "low")
+                    .with("count", unread.len().to_string())
+                    .with("total", refs.len().to_string())
+                    .with("files", unread.join("; ")),
+            ));
+        }
         if !parsed.is_empty() {
             findings.extend(
                 rv_imgauth_img::analysis::reference::compare(&img, &parsed)
