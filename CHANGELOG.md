@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.5.1](https://github.com/Panacota96/rv-imgauth/compare/v0.5.0...v0.5.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* do not report another file format as an inconsistency ([#53](https://github.com/Panacota96/rv-imgauth/issues/53)) ([ac41604](https://github.com/Panacota96/rv-imgauth/commit/ac4160414c0b72a7e6dd75d47a8189c2f2784204))
+* **gui:** end the audit log when the window closes during a run ([#51](https://github.com/Panacota96/rv-imgauth/issues/51)) ([a51f6a8](https://github.com/Panacota96/rv-imgauth/commit/a51f6a8fee43e8575102c653001bcf18d5c2cc19))
+
 ## [0.5.0](https://github.com/Panacota96/rv-imgauth/compare/v0.4.4...v0.5.0) (2026-12-23)
 
 
