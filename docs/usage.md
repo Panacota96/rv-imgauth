@@ -78,6 +78,10 @@ Which files are examined as images: any file whose content starts with a JPEG, P
 heix, hevc, heim, heis, mif1, msf1) signature, or whose extension is jpg, jpeg, jpe, jfif, png, webp, heic, heif or
 hif. Other files get the inventory checks only (type by signature, extension mismatch, executable, empty).
 
+A path on a network share was written by whoever created the case, so no tool opens it by itself. `verify-case`
+names it and opens it only with `--allow-network-paths`. A run that takes its evidence from the registry stops and
+says which item it is: add that file, or its folder, to the inputs.
+
 ### 2.3 From the desktop app
 
 Same engine and results: [usage-gui.md](usage-gui.md).
@@ -242,7 +246,7 @@ Remove-Item Env:RV_SIGN_PASSWORD
 
 | Step | Command | Proves |
 | --- | --- | --- |
-| 1 | `rv-imgauth verify-log <log> [--tsa-ca <bundle>]` (exit 0 intact, 3 broken or an output changed) | No audit entry edited, deleted or reordered; timestamp tokens valid; `review.jsonl` intact and anchored to this run ("review entries: N"); every recorded output still has its digest (`outputs:` line) |
+| 1 | `rv-imgauth verify-log <log> [--tsa-ca <bundle>]` (exit 0 intact, 3 broken or an output changed) | No audit entry edited, deleted or reordered; timestamp tokens valid; `review.jsonl` intact and anchored to this run ("review.jsonl: N entries, chain intact"); every recorded output still has its digest (`outputs:` line) |
 | 2 | `rv-imgauth verify-case <CASE>` (case folder) | Case log, registry and every run (and its review log) intact, with every recorded output unchanged |
 | 3 | `python tests/verify_chain.py <log>` (source tree) | Same chain rule, independent implementation; re-hashes the evidence in `hashes.csv` and every output the audit log records |
 | 4 | OpenSSL ([§6](#6-timestamps)) | The TSA signed that head at that time |

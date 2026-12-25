@@ -118,8 +118,8 @@ La visionneuse consigne `ui_map_viewed` dans `review.jsonl` à côté du fichier
 ```
 
 `review.jsonl` est une chaîne d'empreintes à part entière, ancrée à l'entrée `run_finished` de l'exécution (la chaîne
-d'audit de l'exécution est alors close). `rv-imgauth verify-log` et `verify-case` la vérifient (« review entries:
-N ») ; une entrée modifiée, réordonnée ou étrangère les fait échouer avec le code 3. Si le journal de revue ne peut pas
+d'audit de l'exécution est alors close). `rv-imgauth verify-log` et `verify-case` la vérifient (une ligne avec
+son nombre d'entrées) ; une entrée modifiée, réordonnée ou étrangère les fait échouer avec le code 3. Si le journal de revue ne peut pas
 être écrit (le journal d'audit de l'exécution ne se vérifie plus, ou le dossier est en lecture seule), la ligne d'état
 l'indique et la consultation est consignée à la place dans le journal d'audit de l'exécution suivante.
 

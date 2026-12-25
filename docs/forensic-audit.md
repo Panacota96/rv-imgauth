@@ -224,3 +224,10 @@ the log folder plus the reports are that documentation for this step of the exam
 The full requirement-by-requirement mapping (Colombia, France/EU, ISO/IEC 27037/27041/17025, US/UK), with
 verification marks, gaps and an examiner checklist, is in [admissibility.md](admissibility.md). Why the chain and
 the timestamp work: [theory.md](theory.md#b20-audit-chain-review-log-and-timestamp).
+
+## Trust in timestamps
+
+A timestamp anchors entries only with `--tsa-ca <CA bundle>` (`verify-log` and `verify-case`): anyone can make a token
+with a certificate of their own, so without a trusted list the output says `truncation not excluded`. A token whose
+signature does not verify when it arrives is not kept; the timestamp stays pending. Only RSA signatures are supported:
+with an authority that signs otherwise it stays pending every time.

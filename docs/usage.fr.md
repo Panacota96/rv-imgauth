@@ -84,6 +84,10 @@ ou HEIF (`ftyp` heic, heix, hevc, heim, heis, mif1, msf1), ou dont l'extension e
 heic, heif ou hif. Les autres fichiers ne reçoivent que les contrôles d'inventaire (type par signature, extension
 incohérente, exécutable, vide).
 
+Un chemin sur un partage réseau a été écrit par la personne qui a créé l'affaire : aucun outil ne l'ouvre de lui-même.
+`verify-case` le nomme et ne l'ouvre qu'avec `--allow-network-paths`. Une exécution qui prend ses éléments dans le
+registre s'arrête et indique lequel est concerné : ajoutez ce fichier, ou son dossier, aux entrées.
+
 ### 2.3 Depuis l'application de bureau
 
 Même moteur et mêmes résultats : [usage-gui.fr.md](usage-gui.fr.md).
@@ -251,7 +255,7 @@ Remove-Item Env:RV_SIGN_PASSWORD
 
 | Étape | Commande | Prouve |
 | --- | --- | --- |
-| 1 | `rv-imgauth verify-log <log> [--tsa-ca <bundle>]` (code 0 intact, 3 rompu ou sortie modifiée) | Aucune entrée d'audit modifiée, supprimée ni réordonnée ; jetons d'horodatage valides ; `review.jsonl` intact et ancré à cette exécution (« review entries: N ») ; chaque sortie consignée a toujours son empreinte (ligne `outputs:`) |
+| 1 | `rv-imgauth verify-log <log> [--tsa-ca <bundle>]` (code 0 intact, 3 rompu ou sortie modifiée) | Aucune entrée d'audit modifiée, supprimée ni réordonnée ; jetons d'horodatage valides ; `review.jsonl` intact et ancré à cette exécution (« review.jsonl: N entries, chain intact ») ; chaque sortie consignée a toujours son empreinte (ligne `outputs:`) |
 | 2 | `rv-imgauth verify-case <CASE>` (dossier de l'affaire) | Journal de l'affaire, registre et chaque exécution (et son journal de revue) intacts, avec chaque sortie consignée inchangée |
 | 3 | `python tests/verify_chain.py <log>` (arbre des sources) | Même règle de chaîne, implémentation indépendante ; recalcule l'empreinte des éléments de `hashes.csv` et de chaque sortie consignée par le journal d'audit |
 | 4 | OpenSSL ([§6](#6-horodatages)) | La TSA a signé cette tête à cette heure |

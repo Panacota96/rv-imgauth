@@ -176,6 +176,7 @@ flowchart TB
 | [docs/usage-gui.md](docs/usage-gui.md) | The desktop app and the image viewer |
 | [docs/reports.md](docs/reports.md) | Report sections, per-item outputs, every finding code |
 | [docs/architecture.md](docs/architecture.md) | Crates, data flow, worker, image model, review log |
+| [docs/contracts.md](docs/contracts.md) | The formats shared by all Rakvor tools: who writes each file, who reads it, rules for both |
 | [docs/case-folder.md](docs/case-folder.md) | Shared case folder and one-step intake |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Audit log, review log, timestamp, signed reports, custody forms |
 | [docs/development.md](docs/development.md) · [docs/release-process.md](docs/release-process.md) | Building, testing, releasing |

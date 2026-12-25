@@ -180,6 +180,7 @@ flowchart TB
 | [docs/usage-gui.fr.md](docs/usage-gui.fr.md) | L'application de bureau et la visionneuse d'images |
 | [docs/reports.md](docs/reports.md) | Sections des rapports, sorties par élément, chaque code de constatation (en anglais) |
 | [docs/architecture.md](docs/architecture.md) | Crates, flux de données, processus d'analyse, modèle d'image, journal de revue (en anglais) |
+| [docs/contracts.md](docs/contracts.md) | Les formats communs à tous les outils Rakvor : qui écrit chaque fichier, qui le lit et les règles pour les deux (en anglais) |
 | [docs/case-folder.md](docs/case-folder.md) | Dossier partagé de l'affaire et entrée en une étape (en anglais) |
 | [docs/forensic-audit.md](docs/forensic-audit.md) | Journal d'audit, journal de revue, horodatage, rapports signés, fiches de traçabilité (en anglais) |
 | [docs/development.md](docs/development.md) · [docs/release-process.md](docs/release-process.md) | Compilation, tests, publication (en anglais) |

@@ -5,10 +5,10 @@ mod fingerprints;
 
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use indicatif::{ProgressBar, ProgressDrawTarget, ProgressStyle};
-use rv_imgauth_core::outputs::OutputsCheck;
 use rv_imgauth_core::trust::{self, DEFAULT_TSA};
 use rv_imgauth_core::{
     CASE_ROLE, Event, HashAlgo, RunConfig, TOOL_NAME, TOOL_VERSION, audit, case, hash, i18n, run,
+    verify,
 };
 use std::io::Write;
 use std::path::PathBuf;
@@ -256,7 +256,8 @@ TIMESTAMP CHECKS:
 REVIEW LOG:
   review.jsonl in the same folder (viewing after the run, e.g. maps opened in the GUI viewer) is
   checked when present: an intact hash chain whose first entry links to the run's run_finished
-  entry, every entry naming this run. The output adds \"review entries: N\".
+  entry, every entry naming this run. The output adds
+  \"review.jsonl: N entries, chain intact\".
 
 RECORDED OUTPUTS:
   Every file the log says the run wrote (item reports, statistics, analysis outputs such as
@@ -319,6 +320,7 @@ EXIT CODES:
         /// Example: rakvor-out/logs/20261019T101500Z-a1b2c3
         log: PathBuf,
         /// RFC 3161 time-stamping authority.
+        /// It must sign with RSA: another token is not kept.
         /// Default: http://timestamp.digicert.com
         /// Example: --tsa-url https://freetsa.org/tsr
         #[arg(long, value_name = "URL", default_value = DEFAULT_TSA, verbatim_doc_comment, hide_default_value = true)]
@@ -334,14 +336,21 @@ EXIT CODES:
 CHECKS:
   - case-log.jsonl is an intact hash chain starting with case_created; case.json is unchanged;
   - evidence/registry.json has the SHA-256 recorded at the last registry change;
-  - every run announced in the case log (by any Rakvor tool) has an intact audit.jsonl (and
-    valid timestamp tokens), its case_linked entry points to its run_started entry, and the
-    audit head recorded at run_finished is its final entry (only timestamp_obtained may follow);
-  - a run's review.jsonl (viewing after the run), when present, is an intact chain anchored to
-    that run's run_finished entry (\"review entries: N\");
-  - every output file a run's audit log records (reports, analysis outputs, hashes.csv,
-    environment.json) is re-hashed and compared with the recorded digests (edited, deleted or
-    replaced: a problem).
+  - every run announced in the case log has an intact audit.jsonl (and valid timestamp
+    tokens: imprint and TSA signature; with --tsa-ca also the TSA chain), an intact
+    review.jsonl when there is one, its case_linked entry points to its run_started entry, and the audit head
+    recorded at run_finished is its final entry (only timestamp_obtained may follow);
+  - every run folder is announced in the case log, and a run that finished has its
+    run_finished there. Paths in the case log are followed only inside the case folder, and
+    links are not followed;
+  - every output file a run's audit log records (reports, hashes.csv, environment.json) is
+    re-hashed and compared with the recorded digests (edited, deleted or replaced: a problem);
+  - with --rehash: every registered item still reachable at its registered path is read again
+    and its digests are compared with the registry (the latest registration of a path). Items
+    on a network or device path are named, not opened, unless --allow-network-paths is given.
+
+  Entries removed from the end of the case log together with their run folders cannot be
+  detected; the output says so.
 
 EXAMPLES:
   Check the case log, the registry and every run (and its review log) of the case:
@@ -359,6 +368,23 @@ EXIT CODES:
         ///
         /// Example: E:\CASE-014
         case: PathBuf,
+        /// Also re-hash every registered item still reachable and compare it with the registry.
+        /// Default: off (only the registry's digest is checked)
+        /// Example: --rehash
+        #[arg(long, verbatim_doc_comment)]
+        rehash: bool,
+        /// With --rehash, also open items that the case registers on a network or device path.
+        /// Default: off (they are named, not opened: whoever made the case wrote the path)
+        /// Example: --rehash --allow-network-paths
+        #[arg(long, requires = "rehash", verbatim_doc_comment)]
+        allow_network_paths: bool,
+        /// CA bundle (PEM with one or more certificates, or one DER certificate) that the TSA
+        /// certificate of every timestamp token must chain to, at the token's genTime.
+        ///
+        /// Default: none (the TSA signature is checked, the chain is not).
+        /// Example: --tsa-ca C:\certs\tsa-roots.pem
+        #[arg(long, value_name = "PEM", verbatim_doc_comment)]
+        tsa_ca: Option<PathBuf>,
     },
     /// Check whether a newer release of this tool is published (notify only: nothing is downloaded).
     #[command(after_long_help = "\
@@ -544,6 +570,7 @@ struct AnalyzeArgs {
     jurisdiction: String,
 
     /// RFC 3161 time-stamping authority for the audit chain head.
+    /// It must sign with RSA: another token is not kept and the timestamp stays pending.
     /// Default: http://timestamp.digicert.com
     /// Example: --tsa-url https://freetsa.org/tsr
     #[arg(long, value_name = "URL", default_value = DEFAULT_TSA, verbatim_doc_comment, hide_default_value = true)]
@@ -848,7 +875,12 @@ fn main() -> ExitCode {
         Command::Analyze(a) => analyze(*a),
         Command::Fingerprints(f) => fingerprints_cmd(f),
         Command::VerifyLog { log, tsa_ca } => verify_log(log, tsa_ca),
-        Command::VerifyCase { case } => verify_case(case),
+        Command::VerifyCase {
+            case,
+            rehash,
+            allow_network_paths,
+            tsa_ca,
+        } => verify_case(case, rehash, allow_network_paths, tsa_ca),
         Command::SelfTest => self_test(),
         Command::Timestamp {
             log,
@@ -1207,6 +1239,7 @@ fn timestamp(log: PathBuf, tsa_url: String, actor: Option<String>) -> u8 {
     } else {
         log
     };
+    let dir = audit::log_dir(&dir);
     let mut audit_log =
         match audit::AuditLog::resume(&dir, &actor.unwrap_or_else(rv_imgauth_core::env::os_user)) {
             Ok(l) => l,
@@ -1247,70 +1280,58 @@ fn verify_log(log: PathBuf, tsa_ca: Option<PathBuf>) -> u8 {
             return EXIT_ERROR;
         }
     };
-    let dir = path.parent().map(|p| p.to_path_buf()).unwrap_or_default();
-    let mut tokens = Vec::new();
-    let mut review = None;
-    let mut outputs = None;
-    let checked = audit::verify(&path).and_then(|n| {
-        let v = trust::verify_timestamps_with(&path, anchors.as_deref());
-        tokens = v.tokens;
-        let mut problems = v.problems;
-        // The review log (viewing after the run) is checked when present: chain and anchor to this run.
-        match rv_imgauth_core::review::verify(&dir) {
-            Ok(r) => review = r,
-            Err(p) => problems.extend(p.into_iter().map(|x| format!("review.jsonl: {x}"))),
+    let v = match verify::verify_log_with(&path, anchors.as_deref()) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("error: {}", e);
+            return EXIT_ERROR;
         }
-        // Every output file the log records is re-hashed: an edited, deleted or replaced one is a problem.
-        let o = rv_imgauth_core::outputs::scan_audit(&path, &[])
-            .index
-            .verify(&rv_imgauth_core::outputs::RunLayout::of_log_dir(&dir));
-        problems.extend(o.problems.iter().map(ToString::to_string));
-        outputs = Some(o);
-        if problems.is_empty() {
-            Ok(n)
-        } else {
-            Err(problems)
+    };
+    // What the log says is shown, never obeyed: no control character reaches the terminal.
+    let plain = rv_imgauth_core::casepath::printable;
+    if v.problems.is_empty() {
+        println!(
+            "OK  {} entries, chain intact: {}",
+            v.entries,
+            path.display()
+        );
+        for t in &v.timestamps {
+            println!("    {}", plain(t));
         }
-    });
-    match checked {
-        Ok(n) => {
-            println!("OK  {} entries, chain intact: {}", n, path.display());
-            for t in tokens {
-                println!("    {}", t);
-            }
-            if let Some(r) = review {
-                println!("    review entries: {r} (review.jsonl, anchored to run_finished)");
-            }
-            print_outputs(outputs.as_ref());
-            EXIT_OK
+        println!("    {}", plain(&v.truncation));
+        if let Some(n) = v.review_entries {
+            println!("    review.jsonl: {} entries, chain intact", n);
         }
-        Err(problems) if problems.len() == 1 && problems[0].starts_with("cannot open") => {
-            eprintln!("error: {}", problems[0]);
-            EXIT_ERROR
-        }
-        Err(problems) => {
-            println!("BROKEN  {}", path.display());
-            for p in problems {
-                println!("  - {}", p);
-            }
-            print_outputs(outputs.as_ref());
-            EXIT_FINDINGS
+    } else {
+        println!("BROKEN  {}", path.display());
+        for p in &v.problems {
+            println!("  - {}", plain(p));
         }
     }
-}
-
-/// `outputs: N verified of M recorded (…)` and the files not re-hashed, with the reason.
-fn print_outputs(outputs: Option<&OutputsCheck>) {
-    if let Some(o) = outputs {
+    if let Some(o) = &v.outputs {
         println!("    {}", o.summary());
         for s in o.skipped_lines() {
-            println!("    {}", s);
+            println!("    {}", plain(&s));
         }
+    }
+    for w in &v.warnings {
+        println!("  warning: {}", plain(w));
+    }
+    if v.problems.is_empty() {
+        EXIT_OK
+    } else {
+        EXIT_FINDINGS
     }
 }
 
-fn verify_case(dir: PathBuf) -> u8 {
-    if !dir.join(case::CASE_FILE).is_file() {
+fn verify_case(
+    dir: PathBuf,
+    rehash: bool,
+    allow_network_paths: bool,
+    tsa_ca: Option<PathBuf>,
+) -> u8 {
+    // Not followed when it is a link: it can lead to another computer.
+    if std::fs::symlink_metadata(dir.join(case::CASE_FILE)).is_err() {
         eprintln!(
             "error: {} is not a case folder (no {})",
             dir.display(),
@@ -1318,11 +1339,21 @@ fn verify_case(dir: PathBuf) -> u8 {
         );
         return EXIT_ERROR;
     }
-    let v = case::verify_case(&dir);
+    let anchors = match tsa_ca.as_deref().map(trust::load_ca_bundle).transpose() {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("error: {}", e);
+            return EXIT_ERROR;
+        }
+    };
+    // What the case says is shown, never obeyed: no control character reaches the terminal.
+    let plain = rv_imgauth_core::casepath::printable;
+    let mut v = case::verify_case_with(&dir, anchors.as_deref());
+    let rehashed = rehash.then(|| case::rehash_registry(&dir, allow_network_paths, &mut v));
     if v.problems.is_empty() {
         println!(
             "OK  case {}: {} case-log entries, {} registered items, {} runs verified: {}",
-            v.case_id,
+            plain(&v.case_id),
             v.entries,
             v.registry_items,
             v.runs,
@@ -1332,24 +1363,47 @@ fn verify_case(dir: PathBuf) -> u8 {
             "    outputs: {} verified of {} recorded by the runs' audit logs",
             v.outputs_verified, v.outputs_recorded
         );
-        if v.review_entries > 0 {
-            println!("    review entries: {}", v.review_entries);
+        if let Some(r) = &rehashed {
+            println!(
+                "    re-hashed {} of {} registered items: {} match the registry",
+                r.checked, r.registered, r.matched
+            );
         }
+        if !v.head.is_empty() {
+            println!("    final case-log entry: #{} {}", v.entries, v.head);
+        }
+        if v.review_entries > 0 {
+            println!(
+                "    review logs: {} entries, chains intact",
+                v.review_entries
+            );
+        }
+        println!("    note: {}", case::CASE_LOG_LIMIT);
         for w in &v.warnings {
-            println!("  warning: {}", w);
+            println!("  warning: {}", plain(w));
         }
         EXIT_OK
     } else {
-        println!("BROKEN  case {}: {}", v.case_id, dir.display());
+        println!("BROKEN  case {}: {}", plain(&v.case_id), dir.display());
         for p in &v.problems {
-            println!("  - {}", p);
+            println!("  - {}", plain(p));
         }
         println!(
             "    outputs: {} verified of {} recorded by the runs' audit logs",
             v.outputs_verified, v.outputs_recorded
         );
+        if let Some(r) = &rehashed {
+            println!(
+                "    re-hashed {} of {} registered items: {} match the registry",
+                r.checked, r.registered, r.matched
+            );
+        }
+        if !v.head.is_empty() {
+            println!("    final case-log entry: #{} {}", v.entries, v.head);
+        }
+        println!("    note: {}", case::CASE_LOG_LIMIT);
         for w in &v.warnings {
-            println!("  warning: {}", w);
+            println!("  warning: {}", plain(w));
         }
         EXIT_FINDINGS
     }

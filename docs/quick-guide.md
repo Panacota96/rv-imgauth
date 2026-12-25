@@ -315,7 +315,7 @@ belongs to another case or an unknown evidence id.
    ```
 
 3. If the run has a timestamp, add `--tsa-ca <TSA roots.pem>` to also check the TSA certificate chain against the
-   TSA's own root certificates. If maps were viewed in the GUI, the output also gives `review entries: N`.
+   TSA's own root certificates. If maps were viewed in the GUI, the output also gives `review.jsonl: N entries, chain intact`.
 
 **What it writes:** nothing. It only reads.
 
@@ -325,7 +325,8 @@ Revocation of the TSA certificate is never checked.
 
 ## Task 4: Verify a whole case
 
-1. Run `verify-case` on the folder that holds `case.json`:
+1. Run `verify-case` on the folder that holds `case.json`; add `--rehash` where the registered evidence is reachable (it reads
+   every item again and compares it with the registry):
 
    ```powershell
    rv-imgauth verify-case cases\CASE-2026-014
@@ -336,12 +337,17 @@ Revocation of the TSA certificate is never checked.
    ```text
    OK  case CASE-2026-014: 8 case-log entries, 15 registered items, 3 runs verified: cases\CASE-2026-014
        outputs: 454 verified of 454 recorded by the runs' audit logs
+       final case-log entry: #4 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **What it writes:** nothing. It only reads.
 
 **How to read the result:** `OK` (exit code 0) means the checks on the case log, registry, run and review logs and recorded outputs found no discrepancies. Warnings (for example a run still in
-progress) are printed but do not fail the check. `BROKEN` (exit code 3) lists each failed check. Exit code 1 means
+progress) are printed but do not fail the check. A run folder that the case log does not announce, or a finished run whose end
+is missing there, is a problem too. Items registered on a network path are named, not opened, unless you add
+`--allow-network-paths`: whoever made the case wrote that path. Add
+`--tsa-ca <CA bundle>` to check who issued the timestamps too; without it, that is a warning. `BROKEN` (exit code 3) lists each failed check. Exit code 1 means
 that the folder is not a case folder (no `case.json`).
 
 ## Task 5: Add the timestamp after offline work

@@ -84,6 +84,10 @@ Qué archivos se examinan como imágenes: cualquier archivo cuyo contenido empie
 hif. Los demás archivos solo reciben las comprobaciones de inventario (tipo por firma, extensión que no coincide,
 ejecutable, vacío).
 
+Una ruta en una carpeta compartida de red la escribió quien creó el caso, así que ninguna herramienta la abre por sí
+sola. `verify-case` la nombra y solo la abre con `--allow-network-paths`. Una ejecución que toma su evidencia del
+registro se detiene y dice de qué elemento se trata: agregue ese archivo, o su carpeta, a las entradas.
+
 ### 2.3 Desde la aplicación de escritorio
 
 Mismo motor y mismos resultados: [usage-gui.es.md](usage-gui.es.md).
@@ -251,7 +255,7 @@ Remove-Item Env:RV_SIGN_PASSWORD
 
 | Paso | Comando | Demuestra |
 | --- | --- | --- |
-| 1 | `rv-imgauth verify-log <log> [--tsa-ca <bundle>]` (código 0 intacto, 3 roto o una salida cambiada) | Ninguna entrada de auditoría editada, borrada ni reordenada; tokens de sello de tiempo válidos; `review.jsonl` intacto y anclado a esta ejecución ("review entries: N"); cada salida registrada conserva su hash (línea `outputs:`) |
+| 1 | `rv-imgauth verify-log <log> [--tsa-ca <bundle>]` (código 0 intacto, 3 roto o una salida cambiada) | Ninguna entrada de auditoría editada, borrada ni reordenada; tokens de sello de tiempo válidos; `review.jsonl` intacto y anclado a esta ejecución ("review.jsonl: N entries, chain intact"); cada salida registrada conserva su hash (línea `outputs:`) |
 | 2 | `rv-imgauth verify-case <CASE>` (carpeta del caso) | Log del caso, registro y cada ejecución (y su registro de revisión) intactos, con cada salida registrada sin cambios |
 | 3 | `python tests/verify_chain.py <log>` (árbol de código fuente) | La misma regla de cadena, con una implementación independiente; vuelve a calcular el hash de la evidencia de `hashes.csv` y de cada salida que registra el log de auditoría |
 | 4 | OpenSSL ([§6](#6-sellos-de-tiempo)) | La TSA firmó esa cabeza a esa hora |

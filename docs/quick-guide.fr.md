@@ -326,7 +326,7 @@ affaire ou un identifiant d'élément inconnu.
 
 3. Si l'exécution est horodatée, ajoutez `--tsa-ca <racines de la TSA.pem>` pour vérifier aussi la chaîne de
    certificats de la TSA par rapport aux certificats racine de la TSA elle-même. Si des cartes ont été consultées dans
-   la GUI, la sortie donne aussi `review entries: N`.
+   la GUI, la sortie donne aussi `review.jsonl: N entries, chain intact`.
 
 **Ce qu'elle écrit :** rien. Elle lit seulement.
 
@@ -336,7 +336,8 @@ n'est jamais vérifiée.
 
 ## Tâche 4 : Vérifier une affaire entière
 
-1. Lancez `verify-case` sur le dossier qui contient `case.json` :
+1. Lancez `verify-case` sur le dossier qui contient `case.json` ; ajoutez `--rehash` quand les éléments enregistrés sont
+   accessibles (chaque élément est relu et comparé au registre) :
 
    ```powershell
    rv-imgauth verify-case cases\CASE-2026-014
@@ -347,12 +348,17 @@ n'est jamais vérifiée.
    ```text
    OK  case CASE-2026-014: 8 case-log entries, 15 registered items, 3 runs verified: cases\CASE-2026-014
        outputs: 454 verified of 454 recorded by the runs' audit logs
+       final case-log entry: #4 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **Ce qu'elle écrit :** rien. Elle lit seulement.
 
 **Comment lire le résultat :** Avec `OK` (code de sortie 0), les contrôles du journal de l'affaire, du registre, des journaux d'exécution et de revue et des sorties consignées n'ont révélé aucun écart. Les avertissements (par exemple une exécution encore en cours) sont affichés mais ne font pas
-échouer la vérification. `BROKEN` (code de sortie 3) liste chaque contrôle en échec. Le code de sortie 1 signifie que
+échouer la vérification. Un dossier d'exécution que le journal de l'affaire n'annonce pas, ou une exécution terminée
+dont la fin y manque, est aussi un problème. Les éléments enregistrés sur un chemin réseau sont nommés, pas ouverts,
+sauf si vous ajoutez `--allow-network-paths` : ce chemin a été écrit par la personne qui a créé l'affaire. Ajoutez
+`--tsa-ca <fichier de CA>` pour vérifier aussi qui a émis les horodatages ; sans lui, c'est un avertissement. `BROKEN` (code de sortie 3) liste chaque contrôle en échec. Le code de sortie 1 signifie que
 le dossier n'est pas un dossier d'affaire (pas de `case.json`).
 
 ## Tâche 5 : Ajouter l'horodatage après un travail hors ligne

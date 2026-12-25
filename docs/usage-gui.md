@@ -113,7 +113,7 @@ The viewer records `ui_map_viewed` in `review.jsonl` beside `audit.jsonl` when a
 ```
 
 `review.jsonl` is a hash chain of its own, anchored to the run's `run_finished` entry (the run's audit chain is
-closed by then). `rv-imgauth verify-log` and `verify-case` check it ("review entries: N"); an edited, re-ordered or
+closed by then). `rv-imgauth verify-log` and `verify-case` check it (a line with its number of entries); an edited, re-ordered or
 foreign entry fails them with exit 3. If the review log cannot be written (the run's audit log no longer verifies,
 or the folder is read-only), the status line says so and the view is recorded in the next run's audit log instead.
 
