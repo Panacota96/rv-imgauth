@@ -11,6 +11,7 @@
 pub mod analyzer;
 pub mod audit;
 pub mod case;
+pub mod casepath;
 pub mod env;
 pub mod events;
 pub mod fingerprints;
@@ -26,6 +27,7 @@ pub mod run;
 pub mod time;
 pub mod trust;
 pub mod update;
+pub mod verify;
 pub mod worker;
 
 pub use case::CaseRole;

@@ -197,7 +197,7 @@ flowchart TB
     C -- yes --> D["for every run_started<br/>(rv-hashinv and rv-imgauth runs)"]
     D --> E{"run audit.jsonl intact,<br/>timestamps valid?"}
     E -- no --> X
-    E -- yes --> F{"case_linked → run_started<br/>and run_finished → final audit entry?"}
+    E -- yes --> F{"case_linked → run_started<br/>and run_finished → final audit entry?<br/>every run folder announced?"}
     F -- no --> X
     F -- yes --> R{"every output the run's<br/>audit.jsonl records unchanged?"}
     R -- no --> X
@@ -209,7 +209,7 @@ flowchart TB
 1. `rv-imgauth verify-case <CASE>` (rv-hashinv has the same command; they agree on the case log and the runs).
    Exit 0 = intact, 3 = broken, 1 = not a case folder. Only `timestamp_obtained` may follow a run's recorded final
    entry (a delayed timestamp). Every output file a run's audit log records (reports, `hashes.csv`, `environment.json`, maps) is re-hashed: an edited, deleted or replaced output is exit 3, named as `run <RUN-ID>: output reports/…`. Viewing after the run is never appended to the run's audit log: it goes to the run's
-   `review.jsonl`, which `verify-case` checks when present ("review entries: N").
+   `review.jsonl`, which `verify-case` checks when present ("review logs: N entries, chains intact").
 2. Independently of any Rakvor binary: `python tests/verify_chain.py <CASE>/runs/<tool>/<RUN-ID>/logs` re-checks a
    run (chain, hash register and every output its audit log records); the case log uses the same chain rule, and
    `sha256sum evidence/registry.json` must equal the last
@@ -229,3 +229,24 @@ flowchart TB
   case log → 3. CI does not need the rv-hashinv repository.
 - `tests/toolkit_e2e.sh`: the same chain with the real rv-hashinv binary (intake → analysis → `verify-case` by both
   tools); run it by hand when an rv-hashinv build is available (`RV_HASHINV_BIN`).
+
+## What `verify-case` reports besides
+
+| Observation | Result |
+| --- | --- |
+| Registry, case log and the log of the registering run do not agree, in either direction: an item whose path, hashes or origin differ from what the run logged, an item that is missing or that no run added, a registration in one log that the other does not hold | problem |
+| A run folder that the case log does not announce | problem: its entries were removed, or the folder was added |
+| A run that finished, without `run_finished` in the case log | problem: the entry was removed, or the app stopped between the two writes |
+| A `run_dir` that is not this run's folder in the case, or a link on the way | problem; it is not opened |
+| A `review.jsonl` that was edited or belongs to another run | problem |
+| A file in `reports/` or `logs/` that the audit log does not record | warning with its name |
+| A registered item on a network path | warning; opened only with `--rehash --allow-network-paths` |
+| A registered item on a device path, or behind a link that cannot be read | warning; never opened |
+| `evidence/registry.csv` that differs from `registry.json` | warning |
+| A file in `runs/` that is no run folder (`.DS_Store`, `desktop.ini`) | warning |
+| A timestamp whose authority was not checked | warning |
+
+Nothing in a case is signed with a secret key: someone who rewrites **all** its logs, or cuts them at the end
+together with the run folders, leaves a case that verifies. The output says so every time and prints the final
+hash of the case log: write it down outside the case (in the minutes, for example) and compare it later. A run does not open a registered network or device path by itself either: add the file, or its
+folder, to the inputs.

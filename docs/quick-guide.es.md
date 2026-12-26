@@ -319,12 +319,13 @@ desconocido.
 
    ```text
    OK  159 entries, chain intact: rakvor-out\logs\20261126T132030Z-ab84ac\audit.jsonl
+       truncation not detectable without a timestamp or case record
        outputs: 248 verified of 248 recorded (md5, sha256)
    ```
 
 3. Si la ejecución tiene sello de tiempo, agregue `--tsa-ca <raíces de la TSA.pem>` para comprobar también la cadena
    de certificados de la TSA contra los certificados raíz de la propia TSA. Si se vieron mapas en la GUI, la salida da
-   además `review entries: N`.
+   además `review.jsonl: N entries, chain intact`.
 
 **Qué escribe:** nada. Solo lee.
 
@@ -334,7 +335,8 @@ comprueba.
 
 ## Tarea 4: Verificar un caso completo
 
-1. Ejecute `verify-case` sobre la carpeta que contiene `case.json`:
+1. Ejecute `verify-case` sobre la carpeta que contiene `case.json`; añada `--rehash` cuando la evidencia registrada sea
+   accesible (vuelve a leer cada elemento y lo compara con el registro):
 
    ```powershell
    rv-imgauth verify-case cases\CASE-2026-014
@@ -345,12 +347,17 @@ comprueba.
    ```text
    OK  case CASE-2026-014: 8 case-log entries, 15 registered items, 3 runs verified: cases\CASE-2026-014
        outputs: 454 verified of 454 recorded by the runs' audit logs
+       final case-log entry: #8 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **Qué escribe:** nada. Solo lee.
 
 **Cómo leer el resultado:** Con `OK` (código de salida 0), no se detectaron discrepancias en el log del caso, el registro, los logs de ejecución y revisión ni las salidas registradas. Las advertencias (por ejemplo, una ejecución todavía en curso) se imprimen pero no hacen
-fallar la comprobación. `BROKEN` (código de salida 3) lista cada comprobación fallida. El código de salida 1 significa
+fallar la comprobación. También es un problema una carpeta de ejecución que el log del caso no anuncia, o una ejecución terminada
+cuyo final falta allí. Los elementos registrados en una ruta de red se nombran, no se abren, salvo que añada
+`--allow-network-paths`: esa ruta la escribió quien creó el caso. Añada
+`--tsa-ca <archivo de CA>` para comprobar también quién emitió los sellos de tiempo; sin él, es una advertencia. `BROKEN` (código de salida 3) lista cada comprobación fallida. El código de salida 1 significa
 que la carpeta no es una carpeta de caso (no tiene `case.json`).
 
 ## Tarea 5: Agregar el sello de tiempo después de trabajar sin red
@@ -375,6 +382,7 @@ que la carpeta no es una carpeta de caso (no tiene `case.json`).
    ```text
    OK  19 entries, chain intact: offline\logs\20261126T132521Z-c392d6\audit.jsonl
        timestamp 2026-11-26T13:25:34Z by http://timestamp.digicert.com covers entry #18: TSA signature valid (signer: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1,O=DigiCert\, Inc.,C=US); chain not checked (pass --tsa-ca <CA bundle> to validate it)
+       truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
        outputs: 23 verified of 24 recorded (sha256), 1 skipped
        not re-hashed: logs/timestamp-00018.tsr (RFC 3161 token: checked by the timestamp verification)
    ```

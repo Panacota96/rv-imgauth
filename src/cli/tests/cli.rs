@@ -520,7 +520,11 @@ fn trust_timestamp_signature_and_custody_with_test_pki() {
         .code(0)
         .stdout(predicate::str::contains("covers entry"))
         .stdout(predicate::str::contains("TSA signature valid"))
-        .stdout(predicate::str::contains("chain not checked"));
+        .stdout(predicate::str::contains("chain not checked"))
+        .stdout(
+            predicate::str::contains("covers entry")
+                .and(predicate::str::contains("truncation not excluded")),
+        );
     bin()
         .arg("verify-log")
         .arg(&logs)
@@ -530,7 +534,50 @@ fn trust_timestamp_signature_and_custody_with_test_pki() {
         .code(0)
         .stdout(predicate::str::contains(
             "chain validated to O=Rakvor TEST,CN=Rakvor TEST CA",
-        ));
+        ))
+        .stdout(
+            predicate::str::is_match(
+                r"truncation: entries up to #\d+ are anchored by the RFC 3161 timestamp \(timestamp-\d{5}\.json\); 3 entries after it \(timestamp_obtained, statistics_report_written, run_finished\) cannot be proven complete",
+            )
+            .unwrap(),
+        )
+        .stdout(predicate::str::contains("chain not checked").not());
+    // The same in a case: said when it was not checked, silent when it was.
+    let case = out.path().join("case");
+    bin()
+        .env_remove("RV_NO_TIMESTAMP")
+        .env("NO_PROXY", "127.0.0.1")
+        .args([
+            "scan",
+            "--progress",
+            "none",
+            "--case",
+            "C-TSA",
+            "--tsa-url",
+            &url,
+            "--case-dir",
+        ])
+        .arg(&case)
+        .arg("-i")
+        .arg(sample())
+        .assert()
+        .stdout(predicate::str::contains("timestamp: ok"));
+    let not_checked = "timestamp authority was not checked against a trusted list";
+    bin()
+        .arg("verify-case")
+        .arg(&case)
+        .assert()
+        .code(0)
+        .stdout(predicate::str::contains(not_checked))
+        .stdout(predicate::str::contains("final case-log entry: #"));
+    bin()
+        .arg("verify-case")
+        .arg(&case)
+        .arg("--tsa-ca")
+        .arg(pki.path().join("ca.pem"))
+        .assert()
+        .code(0)
+        .stdout(predicate::str::contains(not_checked).not());
     // Another CA does not vouch for this TSA.
     let other = tempfile::tempdir().unwrap();
     let py = std::env::var("RV_TEST_PYTHON").unwrap_or_else(|_| "python3".into());
@@ -823,13 +870,17 @@ fn case_folder_analysis_verify_case_and_tampering() {
         .arg(&case)
         .assert()
         .code(0)
-        .stdout(predicate::str::contains("review entries: 1"));
+        .stdout(predicate::str::contains(
+            "review logs: 1 entries, chains intact",
+        ));
     bin()
         .arg("verify-log")
         .arg(&logs)
         .assert()
         .code(0)
-        .stdout(predicate::str::contains("review entries: 1"));
+        .stdout(predicate::str::contains(
+            "review.jsonl: 1 entries, chain intact",
+        ));
     let review = logs.join(rv_imgauth_core::review::REVIEW_FILE);
     let good = std::fs::read_to_string(&review).unwrap();
     std::fs::write(&review, good.replace("maps/ela.png", "maps/noise.png")).unwrap();
@@ -1145,4 +1196,13 @@ fn intake_with_real_hashinv_registers_then_verifies_every_item() {
         .status()
         .map(|s| assert!(s.success()))
         .unwrap();
+}
+
+/// The help of `verify-log` promises no more than its output: the end of a log needs a record outside it.
+#[test]
+fn verify_log_help_says_when_truncation_is_not_excluded() {
+    let out = bin().args(["verify-log", "--help"]).output().unwrap();
+    let help = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(help.contains("truncation not excluded"), "{help}");
+    assert!(!help.contains("edited, truncated"), "{help}");
 }

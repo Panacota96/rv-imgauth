@@ -119,7 +119,7 @@ El visor registra `ui_map_viewed` en `review.jsonl` junto a `audit.jsonl` cuando
 
 `review.jsonl` es una cadena de hashes propia, anclada a la entrada `run_finished` de la ejecución (la cadena de
 auditoría de la ejecución ya está cerrada en ese momento). `rv-imgauth verify-log` y `verify-case` la comprueban
-("review entries: N"); una entrada editada, reordenada o ajena las hace fallar con el código 3. Si el registro de
+(una línea con su número de entradas); una entrada editada, reordenada o ajena las hace fallar con el código 3. Si el registro de
 revisión no se puede escribir (el log de auditoría de la ejecución ya no se verifica, o la carpeta es de solo
 lectura), la línea de estado lo indica y la visualización se registra en su lugar en el log de auditoría de la
 siguiente ejecución.
