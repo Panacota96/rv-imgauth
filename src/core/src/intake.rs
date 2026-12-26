@@ -184,7 +184,7 @@ pub fn arguments(cfg: &RunConfig, case_dir: &Path) -> Vec<String> {
     a.push("--actor".into());
     a.push(cfg.actor.clone());
     // Only when the case is being created: afterwards case.json decides (both tools agree on this rule).
-    if !case_dir.join("case.json").is_file() {
+    if std::fs::symlink_metadata(case_dir.join("case.json")).is_err() {
         if let Some(id) = &cfg.case_id {
             a.push("--case".into());
             a.push(id.clone());
