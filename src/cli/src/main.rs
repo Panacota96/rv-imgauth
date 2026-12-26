@@ -227,8 +227,8 @@ enum Command {
     /// Manage the local fingerprint database (learn, list, export). Offline only.
     #[command(subcommand, after_long_help = FINGERPRINTS_AFTER_HELP)]
     Fingerprints(FingerprintsCmd),
-    /// Verify that an audit log (audit.jsonl) has not been edited, truncated or re-ordered, and check
-    /// every RFC 3161 timestamp token of the run (imprint and the TSA's CMS signature).
+    /// Verify an audit log (audit.jsonl): edited, deleted or re-ordered entries, what vouches for its
+    /// end, and every RFC 3161 timestamp token of the run (imprint and the TSA's CMS signature).
     #[command(after_long_help = "\
 EXAMPLES:
   Verify a standalone run (its log folder, or the audit.jsonl in it):
@@ -238,8 +238,8 @@ EXAMPLES:
     rv-imgauth verify-log E:\\CASE-014\\runs\\rv-imgauth\\20261019T101500Z-a1b2c3\\logs
   Also validate the TSA certificate chain against the TSA's own root certificates:
     rv-imgauth verify-log rakvor-out/logs/20261019T101500Z-a1b2c3 --tsa-ca digicert-tsa-roots.pem
-  An intact log prints \"OK  <N> entries, chain intact\", then the timestamp, review and
-  outputs lines; an altered one prints BROKEN and one line per problem (exit code 3).
+  An intact log prints \"OK  <N> entries, chain intact\", then the timestamp, truncation,
+  review and outputs lines; an altered one prints BROKEN and one line per problem (exit code 3).
 
 TIMESTAMP CHECKS:
   Driven by the log: every token a timestamp_obtained entry records must still be next to it
@@ -258,6 +258,15 @@ REVIEW LOG:
   checked when present: an intact hash chain whose first entry links to the run's run_finished
   entry, every entry naming this run. The output adds
   \"review.jsonl: N entries, chain intact\".
+
+TRUNCATION:
+  A chain alone cannot show that entries were removed from its end. The log must still contain
+  the entry covered by its RFC 3161 timestamp and, for a run inside a case folder
+  (<CASE>/runs/<TOOL>/<RUN-ID>/logs), end with the audit head that the case log recorded at
+  run_finished (only timestamp_obtained may follow). Entries after the last anchored one are
+  listed as not provable. A timestamp counts only with --tsa-ca, because anyone can make one:
+  without it the output says \"truncation not excluded\"; with neither record it says
+  \"truncation not detectable without a timestamp or case record\".
 
 RECORDED OUTPUTS:
   Every file the log says the run wrote (item reports, statistics, analysis outputs such as
@@ -1240,6 +1249,13 @@ fn timestamp(log: PathBuf, tsa_url: String, actor: Option<String>) -> u8 {
         log
     };
     let dir = audit::log_dir(&dir);
+    if !dir.join("audit.jsonl").is_file() {
+        eprintln!(
+            "error: no audit log at {}: nothing to timestamp",
+            dir.join("audit.jsonl").display()
+        );
+        return EXIT_FINDINGS;
+    }
     let mut audit_log =
         match audit::AuditLog::resume(&dir, &actor.unwrap_or_else(rv_imgauth_core::env::os_user)) {
             Ok(l) => l,

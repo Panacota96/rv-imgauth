@@ -1197,3 +1197,12 @@ fn intake_with_real_hashinv_registers_then_verifies_every_item() {
         .map(|s| assert!(s.success()))
         .unwrap();
 }
+
+/// The help of `verify-log` promises no more than its output: the end of a log needs a record outside it.
+#[test]
+fn verify_log_help_says_when_truncation_is_not_excluded() {
+    let out = bin().args(["verify-log", "--help"]).output().unwrap();
+    let help = String::from_utf8_lossy(&out.stdout).into_owned();
+    assert!(help.contains("truncation not excluded"), "{help}");
+    assert!(!help.contains("edited, truncated"), "{help}");
+}

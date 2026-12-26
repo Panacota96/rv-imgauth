@@ -255,6 +255,7 @@ Remove-Item Env:RV_SIGN_PASSWORD
 ```text
 OK  210 entries, chain intact: …/logs/20261113T230819Z-01615d/audit.jsonl
     timestamp 2026-11-13T23:12:44Z by http://timestamp.digicert.com covers entry #207: TSA signature valid (…)
+    truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
     outputs: 422 verified of 423 recorded (md5, sha256), 1 skipped
     not re-hashed: logs/timestamp-00207.tsr (RFC 3161 token: checked by the timestamp verification)
 ```

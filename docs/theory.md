@@ -436,7 +436,7 @@ Readers ([meta.rs](../src/img/src/parse/meta.rs)): EXIF/TIFF with `kamadak-exif`
 
 | Signal | Rule | Severity |
 | --- | --- | --- |
-| `EXIF_SOFTWARE_EDITOR` | a value of EXIF Software, XMP CreatorTool, PNG text Software, IPTC OriginatingProgram, XMP `photoshop:History`, an XMP history agent or a JPEG comment matches one of 37 editor patterns (Photoshop, Lightroom, GIMP, Snapseed, Canva, Paint.NET, ImageMagick, libvips, Windows Photos…; case-insensitive substring; camera firmware and OS versions are deliberately absent); one finding per editor family with all sources | with `--tsa-ca`: medium |
+| `EXIF_SOFTWARE_EDITOR` | a value of EXIF Software, XMP CreatorTool, PNG text Software, IPTC OriginatingProgram, XMP `photoshop:History`, an XMP history agent or a JPEG comment matches one of 37 editor patterns (Photoshop, Lightroom, GIMP, Snapseed, Canva, Paint.NET, ImageMagick, libvips, Windows Photos…; case-insensitive substring; camera firmware and OS versions are deliberately absent); one finding per editor family with all sources | medium |
 | `XMP_EDIT_HISTORY` | `xmpMM:History` has events; reports count, last agent, actions | medium |
 | `METADATA_DATES_INCONSISTENT` | EXIF DateTime earlier than DateTimeOriginal; or DateTime more than 1 h after DateTimeOriginal **and** a Software tag present; OffsetTimeOriginal ≠ OffsetTimeDigitized; PNG `tIME` (UTC) more than 14 h from EXIF DateTime/DateTimeOriginal (local); XMP ModifyDate vs EXIF DateTime differing by more than 60 s (offsets applied when both are stated) | medium |
 | `EXIF_DIMENSIONS_MISMATCH` | PixelX/YDimension ≠ frame size (swapped sizes accepted for Orientation 5–8) | medium |

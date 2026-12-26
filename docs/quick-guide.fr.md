@@ -321,6 +321,7 @@ affaire ou un identifiant d'élément inconnu.
 
    ```text
    OK  159 entries, chain intact: rakvor-out\logs\20261126T132030Z-ab84ac\audit.jsonl
+       truncation not detectable without a timestamp or case record
        outputs: 248 verified of 248 recorded (md5, sha256)
    ```
 
@@ -348,7 +349,7 @@ n'est jamais vérifiée.
    ```text
    OK  case CASE-2026-014: 8 case-log entries, 15 registered items, 3 runs verified: cases\CASE-2026-014
        outputs: 454 verified of 454 recorded by the runs' audit logs
-       final case-log entry: #4 9f2c…
+       final case-log entry: #8 9f2c…
        note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
@@ -384,6 +385,7 @@ le dossier n'est pas un dossier d'affaire (pas de `case.json`).
    ```text
    OK  19 entries, chain intact: offline\logs\20261126T132521Z-c392d6\audit.jsonl
        timestamp 2026-11-26T13:25:34Z by http://timestamp.digicert.com covers entry #18: TSA signature valid (signer: CN=DigiCert SHA256 RSA4096 Timestamp Responder 2026 1,O=DigiCert\, Inc.,C=US); chain not checked (pass --tsa-ca <CA bundle> to validate it)
+       truncation not excluded: the timestamp's authority was not checked against a trusted list (use --tsa-ca)
        outputs: 23 verified of 24 recorded (sha256), 1 skipped
        not re-hashed: logs/timestamp-00018.tsr (RFC 3161 token: checked by the timestamp verification)
    ```
