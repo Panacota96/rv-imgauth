@@ -22,11 +22,11 @@ jobs:
     env:
       FUZZ_SECONDS: ${{ inputs.seconds || '600' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Nightly toolchain (cargo-fuzz needs it; skipped, not failed, when nightly is unavailable)
         id: nightly
         continue-on-error: true
-        uses: dtolnay/rust-toolchain@nightly
+        uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
       - name: cargo-fuzz
         if: steps.nightly.outcome == 'success'
         run: cargo +nightly install cargo-fuzz --locked
@@ -41,7 +41,7 @@ jobs:
       - name: Nightly unavailable
         if: steps.nightly.outcome != 'success'
         run: echo "::warning title=fuzz::nightly toolchain unavailable, fuzzing skipped this time"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: fuzz-artifacts-${{ github.run_id }}
