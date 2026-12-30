@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Entries are generated from
 [Conventional Commits](https://www.conventionalcommits.org/) by release-please and reviewed by a human.
 
+## [0.5.2](https://github.com/Panacota96/rv-imgauth/compare/v0.5.1...v0.5.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* check a case the same way in every tool ([#55](https://github.com/Panacota96/rv-imgauth/issues/55)) ([36f0057](https://github.com/Panacota96/rv-imgauth/commit/36f00570eb293b0021dbf396b67c9b03b4919803))
+* keep the review log and registered paths on the named folder ([#63](https://github.com/Panacota96/rv-imgauth/issues/63)) ([b9ba640](https://github.com/Panacota96/rv-imgauth/commit/b9ba6407fc1542ef83b7ceece839e1bdc2e42afc))
+
 ## [0.5.1](https://github.com/Panacota96/rv-imgauth/compare/v0.5.0...v0.5.1) (2026-12-24)
 
 
