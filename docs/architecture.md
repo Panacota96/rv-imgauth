@@ -5,6 +5,26 @@ turn user input into a `RunConfig` and render the `Event`s the engine emits, so 
 logs and reports. The image layer (`src/img`) parses and analyses bytes and pixels; it does no I/O and writes
 nothing.
 
+## Developer walkthrough
+
+[Core API](../src/core/src/lib.rs) · [Reading run records](theory.md#how-to-interpret-a-run-record)
+
+**Which image bytes does an observation describe?**
+
+Intake and parsing can read a path at different times. Compare digests before attributing a visual observation to the inventoried bytes.
+
+Read [B3 Hashing](theory.md#b3-hashing) and inspect [imgscan.rs](../src/core/src/imgscan.rs).
+Before running the test, predict which result the caller should surface and which conclusion would
+require more evidence. From the repository root, after [setting up the build](development.md), run
+
+```sh
+cargo test --locked -p rv-imgauth-core --lib unreadable_structure_is_reported_and_the_rehash_recorded
+```
+
+Expect one matching test to pass. A run with zero matching tests leaves this example unchecked.
+
+A deliberately inconsistent reference produces `EVIDENCE_CHANGED_DURING_ANALYSIS` at high severity. The discrepancy does not identify a cause or an actor.
+
 ## Crates
 
 ```mermaid
